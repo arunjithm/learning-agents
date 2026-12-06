@@ -1,0 +1,182 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+:root {
+  --bg: #f7f8fb;
+  --bg-elev: #ffffff;
+  --bg-soft: #eef1f7;
+  --ink: #0f172a;
+  --ink-soft: #475569;
+  --ink-faint: #94a3b8;
+  --line: #dde3ee;
+  --accent: #6366f1;
+  --why: #f59e0b;
+  --what: #0ea5e9;
+  --how: #10b981;
+  --grid: rgba(15, 23, 42, 0.05);
+  --code-bg: #0f172a;
+}
+
+.dark {
+  --bg: #070b16;
+  --bg-elev: #0e1424;
+  --bg-soft: #131b2e;
+  --ink: #e6eaf3;
+  --ink-soft: #a3adc2;
+  --ink-faint: #5d6a85;
+  --line: #1f2a42;
+  --accent: #818cf8;
+  --why: #fbbf24;
+  --what: #38bdf8;
+  --how: #34d399;
+  --grid: rgba(148, 163, 184, 0.06);
+  --code-bg: #0a1020;
+}
+
+html {
+  background: var(--bg);
+  color: var(--ink);
+  scroll-behavior: smooth;
+}
+
+body {
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 40px 40px;
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+.card {
+  background: color-mix(in srgb, var(--bg-elev) 85%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  backdrop-filter: blur(8px);
+}
+
+/* ---------- Lesson prose ---------- */
+.prose-lesson {
+  font-size: 1.075rem;
+  line-height: 1.75;
+  color: var(--ink);
+}
+.prose-lesson > * + * { margin-top: 1.1em; }
+.prose-lesson h2 {
+  font-size: 1.75rem;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-top: 2.6em;
+  scroll-margin-top: 90px;
+}
+.prose-lesson h3 {
+  font-size: 1.25rem;
+  font-weight: 650;
+  margin-top: 2em;
+  scroll-margin-top: 90px;
+}
+.prose-lesson h2 + *, .prose-lesson h3 + * { margin-top: 0.6em; }
+.prose-lesson p, .prose-lesson li { color: var(--ink); }
+.prose-lesson a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.prose-lesson strong { font-weight: 650; }
+.prose-lesson ul { list-style: disc; padding-left: 1.4em; }
+.prose-lesson ol { list-style: decimal; padding-left: 1.4em; }
+.prose-lesson li + li { margin-top: 0.35em; }
+.prose-lesson li::marker { color: var(--ink-faint); }
+.prose-lesson hr { border: 0; height: 1px; background: var(--line); margin: 3em 0; }
+.prose-lesson blockquote {
+  border-left: 3px solid var(--accent);
+  padding: 0.6em 1.1em;
+  background: var(--bg-soft);
+  border-radius: 0 12px 12px 0;
+  font-size: 1.1rem;
+}
+.prose-lesson :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  padding: 0.1em 0.4em;
+  border-radius: 6px;
+}
+.prose-lesson table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.95rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  display: table;
+}
+.prose-lesson th {
+  text-align: left;
+  font-weight: 600;
+  background: var(--bg-soft);
+  padding: 0.7em 0.9em;
+  border-bottom: 1px solid var(--line);
+}
+.prose-lesson td {
+  padding: 0.65em 0.9em;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.prose-lesson tr:last-child td { border-bottom: 0; }
+.prose-lesson .table-wrap { overflow-x: auto; }
+
+/* code blocks (rehype-pretty-code) */
+.prose-lesson figure[data-rehype-pretty-code-figure] {
+  margin-top: 1.4em;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--code-bg);
+}
+.prose-lesson figure[data-rehype-pretty-code-figure] figcaption {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: #94a3b8;
+  padding: 0.55em 1em;
+  border-bottom: 1px solid #1e293b;
+  background: #0b1222;
+}
+.prose-lesson pre {
+  overflow-x: auto;
+  padding: 1em 0;
+  font-size: 0.85rem;
+  line-height: 1.65;
+  background: var(--code-bg) !important;
+}
+.prose-lesson pre code { font-family: var(--font-mono); display: grid; }
+.prose-lesson pre [data-line] { padding: 0 1.2em; }
+.prose-lesson pre:not(figure pre) { border-radius: 14px; border: 1px solid var(--line); }
+
+/* WHY / WHAT / HOW pills inside headings (added by lib/rehype-phase.ts) */
+.phase {
+  display: inline-block; font-size: 0.72em; font-weight: 700; letter-spacing: 0.08em;
+  padding: 0.12em 0.55em; border-radius: 8px; border: 1px solid currentColor; vertical-align: 0.12em;
+}
+.phase-why { color: var(--why); background: color-mix(in srgb, var(--why) 12%, transparent); }
+.phase-what { color: var(--what); background: color-mix(in srgb, var(--what) 12%, transparent); }
+.phase-how { color: var(--how); background: color-mix(in srgb, var(--how) 12%, transparent); }
+
+.diagram-text { font-family: var(--font-sans); }
+
+/* Reveal-on-load for SVG groups: CSS only, so it works without JavaScript */
+@keyframes reveal-in { from { opacity: 0; transform: scale(0.88); } to { opacity: 1; transform: scale(1); } }
+.reveal { transform-box: fill-box; transform-origin: center; animation: reveal-in 0.6s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .reveal { animation: none; } }
+@keyframes orbit { to { transform: rotate(360deg); } }
+.orbit { animation: orbit 8s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .orbit { animation: none; } }

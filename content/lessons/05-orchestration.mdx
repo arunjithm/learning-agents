@@ -1,0 +1,353 @@
+---
+number: 5
+slug: orchestration
+part: orchestration
+title: "Orchestration: The Control Plane of a Multi-Agent System"
+mainQuestion: How does the system coordinate work?
+readingTime: 20
+status: draft
+objectives:
+  - Explain what an orchestrator does, and what it does not do.
+  - Distinguish an agent from a workflow engine.
+  - Design sequential, parallel, conditional and iterative workflows.
+  - Model a workflow as a graph with state, transitions, dependencies and checkpoints.
+  - Choose between retry, escalate, compensate and stop when something fails.
+quiz:
+  - q: The Developer Agent writes code. Who decides that the QA Agent runs next?
+    options: ["The Developer Agent, when it feels done", "The orchestrator, applying the workflow rules", "The QA Agent, by checking the repository every minute"]
+    answer: 1
+    explain: Agents report results. The orchestrator reads the result and the workflow rules and decides what runs next.
+  - q: After architecture approval, the database schema, API contracts and UI specification are designed at the same time. Which pattern is this?
+    options: ["Sequential", "Parallel", "Iterative"]
+    answer: 1
+    explain: These tasks depend on the approved architecture but not on each other, so they can run concurrently.
+  - q: An agent's message says "All tests pass, moving to review." What should the orchestrator do?
+    options: ["Move the workflow to review immediately", "Check the actual test results, then make the transition", "Ask the agent if it is sure"]
+    answer: 1
+    explain: State transitions should be based on evidence, such as a test report, not on an agent's natural-language claim.
+  - q: A tool call fails with a network timeout. A security review rejects the design. Which deserves an automatic retry?
+    options: ["Both", "Only the network timeout", "Only the security rejection"]
+    answer: 1
+    explain: Retries suit transient failures. A rejected design needs a different decision, not the same attempt again.
+  - q: A workflow crashes halfway through development. What lets it resume from there instead of starting over?
+    options: ["A checkpoint of the workflow state", "A bigger model", "Longer agent instructions"]
+    answer: 0
+    explain: A checkpoint saves the workflow state so execution can continue from the last safe point.
+---
+
+<Hero diagram="workflow-token" />
+
+## The central question
+
+In the previous lessons you met a team of specialised agents: Product, Architect, Developer, QA, Reviewer and Release. Each one can do good work on its own. But a group of capable individuals is not yet a team.
+
+Somebody has to decide:
+
+- Which agent starts first?
+- Are the requirements complete enough to start architecture?
+- Can two tasks run at the same time?
+- What happens when tests fail?
+- Should a failed step be retried, or should everything stop?
+- Does a human need to approve this decision?
+- When is the whole job actually finished?
+
+Without that coordination, you have independent workers, not a dependable delivery process. **Orchestration** supplies the coordination.
+
+<Callout type="analogy" title="An analogy to carry through the lesson">
+Think of the pass in a busy restaurant kitchen. The chef at the pass doesn't cook every dish. They read each order, send tasks to the grill, the fryer and the pastry station, hold the starters until the table is ready, send back a plate that isn't right, and only release a table's order when every dish is complete. The cooks are your agents. The pass is your orchestrator.
+</Callout>
+
+<Callout type="principle" title="Core principle">
+Agents perform specialised work. Orchestration manages the flow of work: its order, state, dependencies and control rules.
+</Callout>
+
+---
+
+## 1. WHAT is an orchestrator?
+
+An **orchestrator** is the component that coordinates tasks and controls how a workflow runs. Its typical responsibilities:
+
+- accept the overall objective;
+- select the next task or agent;
+- give that agent the context it needs;
+- track workflow state;
+- enforce dependencies;
+- manage handoffs between agents;
+- handle failures and retries;
+- pause for human decisions;
+- decide whether the completion criteria have been met.
+
+An orchestrator does **not** necessarily do any specialised reasoning or implementation itself. It may use an LLM for decisions that need judgement, plain code for fixed rules, or a mix of both.
+
+### Orchestrator versus agent
+
+<Diagram id="agent-vs-orchestrator" caption="The agent owns a task. The orchestrator owns the workflow.">
+| Agent | Orchestrator |
+| --- | --- |
+| Owns a specialised task | Coordinates the whole workflow |
+| Reasons about its assignment | Decides which assignment runs next |
+| Uses tools to do the work | Routes work and manages execution |
+| Produces a task result | Checks whether the result meets the workflow's conditions |
+| Reports completion or failure | Decides what happens after that report |
+</Diagram>
+
+<Callout type="misconception" title="Common misconception">
+"The orchestrator must be the smartest agent." Often the most reliable orchestrators are the least clever: a few hundred lines of ordinary code with explicit rules. Use an LLM in the orchestrator only where a decision really needs judgement, such as classifying an unclear request. Predictable control is a feature.
+</Callout>
+
+---
+
+## 2. WHAT: the five workflow patterns
+
+<Diagram id="pattern-gallery" caption="Pick a pattern to watch work flow through it." />
+
+### A. Sequential
+
+Tasks run in a fixed order because each needs the previous one's output.
+
+`Requirements → Architecture → Development → Testing → Review`
+
+Use it when a task cannot safely start until an earlier task has produced an **approved** artefact. Building a house works this way: no walls before the foundation has set.
+
+### B. Parallel
+
+Independent tasks run at the same time. After the architecture is approved, the orchestrator might assign at once:
+
+- database design;
+- API contract definition;
+- UI specification;
+- security analysis.
+
+This saves elapsed time, but **only when the tasks are genuinely independent**. Two agents editing the same file, or making conflicting design decisions, create more work than they save. A parallel step therefore needs a **join**: a point where the results are collected and checked for consistency before work continues.
+
+### C. Conditional
+
+The next step depends on an observed result.
+
+- Tests pass → send to review.
+- Tests fail → route the defects back to development.
+- Requirements are ambiguous → ask a human.
+- Security check fails → block the release.
+
+### D. Iterative
+
+A task repeats until a condition is met **or a limit is reached**.
+
+`Implement → Test → Diagnose → Fix → Test again`
+
+The limit is not optional. Without one, an agent can loop forever, burning time and money while making the same mistake.
+
+### E. Hybrid
+
+Real systems combine all of the above. A typical development workflow is **sequential** between major phases, **parallel** inside independent design or build tasks, and **conditional and iterative** during testing and review.
+
+
+
+---
+
+## 3. WHAT: workflow graphs and dependencies
+
+A workflow can be drawn as a **directed graph**:
+
+- **Nodes** are tasks, agents, approvals or actions.
+- **Edges** are the possible transitions between them.
+- **Conditions** decide which edge is followed.
+- **State** records what has happened so far.
+
+<Diagram id="workflow-graph" interactive animated caption="Click a decision to approve or reject it and watch the token take a different path.">
+```mermaid
+flowchart TD
+    A[Start] --> B[Product analysis]
+    B --> C{Requirements approved?}
+    C -- No --> D[Human clarification]
+    D --> B
+    C -- Yes --> E[Architecture]
+    E --> F{Architecture approved?}
+    F -- No --> E
+    F -- Yes --> G[Development]
+    G --> H[Automated tests]
+    H --> I{Tests pass?}
+    I -- No --> J[Defect correction]
+    J --> H
+    I -- Yes --> K[Independent review]
+    K --> L{Review approved?}
+    L -- No --> G
+    L -- Yes --> M[Release assessment]
+    M --> N[Human release approval]
+    N --> O[Complete]
+```
+</Diagram>
+
+Drawing the graph has a hidden benefit: it **exposes the paths you forgot**. Look at the graph above and ask:
+
+- What happens if an agent crashes halfway through development?
+- What happens if the human rejects the release?
+- What if the test runner itself is unavailable?
+
+None of those paths exist yet. In a real system, every one of them needs an answer. Finding them on a whiteboard is far cheaper than finding them in production.
+
+---
+
+## 4. WHAT: workflow state and transitions
+
+**State** is the current, structured condition of the workflow. An illustrative example:
+
+```json title="workflow-state.json"
+{
+  "workflow_id": "project-build-001",
+  "status": "in_progress",
+  "current_stage": "testing",
+  "requirements": "approved",
+  "architecture": "approved",
+  "development": "completed",
+  "testing": "in_progress",
+  "review": "pending",
+  "release": "blocked"
+}
+```
+
+A **transition** is a permitted change from one condition to another, for example `testing: in_progress → failed`. That transition might cause the orchestrator to create a defect-fix task and route it to the Developer Agent.
+
+<Diagram id="state-machine" interactive caption="Click a transition to see how the JSON state changes.">
+pending → in_progress → completed, with failed → in_progress (retry) and in_progress → blocked (waiting for a human)
+</Diagram>
+
+<Callout type="warning" title="Make transitions explicit">
+Never move the workflow forward because an agent *said* it finished. "All tests pass!" in a chat message is a claim. A test report with 42 of 42 passing is evidence. The orchestrator should read the evidence and make the transition itself.
+</Callout>
+
+### Try it: an orchestrator in under 50 lines
+
+This plain-Python orchestrator keeps state in a dictionary, allows only transitions listed in a table, limits development retries, and stops at a human gate before release. The agents are stubbed so it runs offline.
+
+```python title="mini_orchestrator.py"
+# A tiny orchestrator: explicit state, explicit transitions, a retry limit and a human gate.
+# Agents are stubbed so the workflow runs offline.
+
+TRANSITIONS = {  # (current stage, outcome) -> next stage
+    ("requirements", "approved"): "architecture",
+    ("requirements", "rejected"): "requirements",
+    ("architecture", "approved"): "development",
+    ("architecture", "rejected"): "architecture",
+    ("development", "done"):      "testing",
+    ("testing", "passed"):        "review",
+    ("testing", "failed"):        "development",
+    ("review", "approved"):       "release_approval",
+    ("review", "rejected"):       "development",
+    ("release_approval", "approved"): "complete",
+}
+
+def run_agent(stage: str, test_results: list) -> str:
+    """Stub agents. A real system would call the Product, Architect, Developer... agents here."""
+    if stage == "testing":
+        return test_results.pop(0)          # scripted QA results, e.g. ["failed", "passed"]
+    return "done" if stage == "development" else "approved"
+
+def human_approves(stage: str) -> str:
+    answer = "approved"   # a real system pauses here and waits for a person
+    print(f"  [human gate] {stage}: {answer}")
+    return answer
+
+def orchestrate(test_results: list, max_dev_attempts: int = 3) -> dict:
+    state = {"stage": "requirements", "dev_attempts": 0, "log": []}
+    while state["stage"] != "complete":
+        stage = state["stage"]
+        if stage == "development":
+            state["dev_attempts"] += 1
+            if state["dev_attempts"] > max_dev_attempts:
+                state["stage"] = "escalated_to_human"
+                print("  retry limit reached: escalating instead of looping forever")
+                break
+        outcome = human_approves(stage) if stage == "release_approval" else run_agent(stage, test_results)
+        nxt = TRANSITIONS[(stage, outcome)]
+        state["log"].append(f"{stage} --{outcome}--> {nxt}")
+        print(state["log"][-1])
+        state["stage"] = nxt              # the orchestrator, not the agent, moves the state
+    return state
+
+if __name__ == "__main__":
+    print("Run 1: tests fail once, then pass")
+    print("final stage:", orchestrate(["failed", "passed"])["stage"])
+    print("\nRun 2: tests keep failing")
+    print("final stage:", orchestrate(["failed"] * 5)["stage"])
+```
+
+Output of the second run:
+
+```text
+requirements --approved--> architecture
+architecture --approved--> development
+development --done--> testing
+testing --failed--> development
+development --done--> testing
+testing --failed--> development
+development --done--> testing
+testing --failed--> development
+  retry limit reached: escalating instead of looping forever
+final stage: escalated_to_human
+```
+
+<Callout type="insight" title="What to notice">
+The agents never decide where the workflow goes. They return an outcome, and the `TRANSITIONS` table decides. An outcome that isn't in the table raises an error instead of silently doing something unexpected. That is what "explicit transitions" means in practice.
+</Callout>
+
+---
+
+## 5. HOW: reliability controls
+
+A demo workflow runs on the happy path. A real one must survive the unhappy ones. A robust orchestrator needs:
+
+| Control | What it does | ProjectTracker example |
+| --- | --- | --- |
+| Timeout | Stops waiting forever for an agent or tool | The Architect Agent has 10 minutes before the step is marked failed |
+| Retry | Tries again when a failure is probably temporary | The model API returned "busy"; wait and try again |
+| Retry limit | Prevents endless repetition | Development gets at most 3 attempts per defect |
+| Idempotency | Makes repeating a step safe | Retrying "create pull request" must not open a second pull request |
+| Checkpoint | Saves progress so work can resume | After every stage, the state is written to disk |
+| Failure routing | Chooses retry, escalate, compensate or stop | A failed migration is rolled back (compensate), then escalated |
+| Human approval | Pauses before consequential actions | Release waits for the Product Owner |
+| Termination criteria | Defines complete, or hopelessly blocked | Complete only when review is approved and release is signed off |
+
+<Diagram id="failure-router" animated caption="Not every failure deserves a retry.">
+Failure → Is it temporary (timeout, rate limit)? → Retry with a limit.
+Is it a wrong result (tests fail)? → Route back to the responsible agent.
+Is it a rejected decision (security review says no)? → Escalate for a new decision.
+Did it leave a partial change (half-applied migration)? → Compensate (undo), then escalate.
+</Diagram>
+
+<Callout type="misconception" title="Common misconception">
+"When in doubt, retry." Retrying only helps when the next attempt can turn out differently. A network blip can. A rejected security design cannot: running the same design past the same reviewer again just wastes time. The right response to a *judgement* failure is a *different decision*, usually by a human.
+</Callout>
+
+---
+
+## Exercise: design a password-reset workflow
+
+Design the workflow for adding a **password reset** feature to ProjectTracker. Your design must show:
+
+1. which agents are involved;
+2. the order in which tasks run;
+3. which tasks can run in parallel;
+4. what happens when tests fail, and the retry limit;
+5. which decisions need human approval;
+6. what evidence is required before the feature counts as complete.
+
+**Deliverable:** a workflow diagram and a table of states, transitions and failure paths.
+
+<Callout type="hint" title="Hints">
+Password reset touches security, so ask where a security check belongs and what happens if it fails. Think about whether the email template and the reset endpoint can be built in parallel. For "evidence", be specific: which tests, and what must they prove? (For example: an expired token is rejected, and a reused token is rejected.)
+</Callout>
+
+<Worksheet id="05-workflow" />
+
+## Knowledge check
+
+<Quiz />
+
+## Key takeaway
+
+<Takeaway>
+Agents do the work; the orchestrator decides what work happens next. Make that decision explicit, based on evidence, with limits and human gates where the stakes are high.
+</Takeaway>
+
+<NextLesson number={6} teaser="The orchestrator hands work from one agent to the next. But what exactly is handed over? Lesson 06 introduces task contracts and structured outputs, so nothing gets lost in a handoff." />

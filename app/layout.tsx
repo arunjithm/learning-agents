@@ -1,0 +1,54 @@
+import type { Metadata } from "next";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
+import Link from "next/link";
+import ThemeToggle from "@/components/ThemeToggle";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: { default: "Learning Agents", template: "%s · Learning Agents" },
+  description: "An illustrated course on how AI agents work and how to build an agent-driven software engineering system, from first principles.",
+};
+
+const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(t!=='light'){document.documentElement.classList.add('dark')}}catch(e){document.documentElement.classList.add('dark')}})()`;
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body className="font-sans antialiased">
+        <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[color-mix(in_srgb,var(--bg)_80%,transparent)] backdrop-blur-md">
+          <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-5">
+            <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
+              <Logo />
+              <span>Learning Agents</span>
+            </Link>
+            <nav className="ml-auto flex items-center gap-1 text-sm text-[var(--ink-soft)]">
+              <Link href="/#roadmap" className="rounded-lg px-3 py-1.5 hover:bg-[var(--bg-soft)] hover:text-[var(--ink)]">Lessons</Link>
+              <Link href="/glossary" className="hidden rounded-lg px-3 py-1.5 hover:bg-[var(--bg-soft)] hover:text-[var(--ink)] sm:block">Glossary</Link>
+              <Link href="/principles" className="hidden rounded-lg px-3 py-1.5 hover:bg-[var(--bg-soft)] hover:text-[var(--ink)] sm:block">Principles</Link>
+              <Link href="/progress" className="rounded-lg px-3 py-1.5 hover:bg-[var(--bg-soft)] hover:text-[var(--ink)]">Progress</Link>
+              <ThemeToggle />
+            </nav>
+          </div>
+        </header>
+        <main>{children}</main>
+        <footer className="mt-24 border-t border-[var(--line)] py-10 text-center text-sm text-[var(--ink-faint)]">
+          Learning Agents · Understand the engineering, not just the tools.
+        </footer>
+      </body>
+    </html>
+  );
+}
+
+function Logo() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden>
+      <circle cx="12" cy="12" r="9" fill="none" stroke="var(--accent)" strokeWidth="1.6" strokeDasharray="4 3" />
+      <circle cx="12" cy="3" r="2.4" fill="var(--accent)" />
+      <circle cx="12" cy="12" r="3.2" fill="var(--ink)" />
+    </svg>
+  );
+}

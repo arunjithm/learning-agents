@@ -1,0 +1,325 @@
+---
+number: 1
+slug: understanding-the-ai-agent
+part: foundations
+title: Understanding the AI Agent
+mainQuestion: If an LLM can already reason and write code, why do we need an agent at all?
+readingTime: 18
+status: draft
+objectives:
+  - Tell apart an LLM, an AI assistant, an AI agent and an autonomous agent.
+  - Explain why generating an action is not the same as performing it.
+  - Describe the agent loop of decide, act, observe and repeat.
+  - Place a system on a scale of autonomy, and explain why autonomy needs boundaries.
+  - Name the six building blocks of an agent.
+quiz:
+  - q: The LLM generates Python code for a login module. Which component actually writes that code into the project?
+    options: ["The LLM itself, automatically", "A filesystem tool invoked by the agent", "The conversation history"]
+    answer: 1
+    explain: The model generates the code as text. A filesystem tool, run by the agent's host program, performs the write.
+  - q: The agent runs the tests and three fail. What allows it to decide what to do next?
+    options: ["The model's reasoning inside the control loop", "The filesystem alone", "The database schema"]
+    answer: 0
+    explain: The agent observes the test results, and the model, inside the control loop, decides whether to investigate, fix or escalate.
+  - q: The agent needs an architectural decision made last week. Which concept is relevant?
+    options: ["Model parameters alone", "Memory or knowledge retrieval", "The test runner"]
+    answer: 1
+    explain: Model parameters do not contain your project's decisions. Persistent memory or retrieval makes them available.
+  - q: The code is complete and all tests pass. Should the agent deploy to production automatically?
+    options: ["Yes, because all tests passed", "Only if deployment is within its permissions and approval policy", "Always, if it is autonomous"]
+    answer: 1
+    explain: Passing tests is evidence, not authority. Permissions and governance decide who may deploy.
+  - q: A chatbot remembers your conversation and can search the web, but it answers once and stops. What is it best described as?
+    options: ["An autonomous agent", "An AI assistant with tools", "A bare LLM"]
+    answer: 1
+    explain: Tools and history make a capable assistant. It becomes an agent when it works in a loop toward an objective, choosing actions and checking their results.
+---
+
+<Hero diagram="ladder-llm-to-agent" />
+
+## The central question
+
+Large language models can explain concepts, reason through problems and write working code. So why does everyone keep talking about **agents**? Isn't an agent just an LLM with a fancier name?
+
+Compare two instructions you could give the same model:
+
+<Compare>
+<CompareItem title="Instruction A">
+"Analyse this project idea and prepare a PRD."
+</CompareItem>
+<CompareItem title="Instruction B">
+"Analyse this project idea. Identify missing requirements. Ask me questions where necessary. Prepare a PRD, check it against the agreed objectives, fix any gaps and submit it for my approval."
+</CompareItem>
+</Compare>
+
+Instruction A asks for one piece of text. Instruction B describes a **process**: several steps, decisions along the way, checking, possibly repeating, and a hand-off to a human at the end. A single model response can't really do B. A system that works in steps can. That system is an agent.
+
+This lesson builds the vocabulary for the rest of the course, by separating four terms people often mix up: **LLM**, **AI assistant**, **AI agent** and **autonomous agent**.
+
+<Callout type="analogy" title="An analogy to carry through the lesson">
+An LLM is a brilliant consultant locked in a room with no phone or computer. You slide questions under the door and get excellent written answers back. An assistant gives that consultant a desk, a notebook and a set of standing instructions. An agent gives them a job to finish, a computer, permission to use it, and the responsibility to check their own work before reporting back.
+</Callout>
+
+---
+
+## 1. The LLM: the intelligence engine
+
+### WHY does it exist?
+
+Imagine someone who has read millions of books, articles and code repositories. You can ask them to explain an idea, draft a document or write a function. That is roughly what a large language model offers: general knowledge and language ability on demand.
+
+### WHAT is it?
+
+A **large language model (LLM)** is a neural network trained on large amounts of text (and often code and images) to understand and generate sequences of **tokens**. Familiar examples include GPT, Claude, Gemini, Qwen and DeepSeek.
+
+### HOW does it work?
+
+<StepThrough diagram="tokenisation">
+1. **Input prompt**: "Explain how an EV battery management system works."
+2. **Tokenisation**: the text is split into tokens, small pieces of words such as `Explain`, ` how`, ` an`, ` EV`.
+3. **Inference**: the network processes the tokens using what it learned during training plus the context you gave it.
+4. **Generation**: the answer is produced one token at a time, each new token chosen based on everything before it.
+</StepThrough>
+
+### The limitation that matters most
+
+An LLM, on its own, has **no access** to your files, your Git repository, your database, your terminal or any other application. It only receives text and returns text.
+
+It can write the command `git commit -m "fix login"`. It cannot run it. **Generating an action and performing an action are two different things.** This single distinction is the foundation of agent engineering.
+
+<Callout type="misconception" title="Common misconception">
+"The model saved my file." It didn't. Whenever an AI product changes something in the real world, some other software read the model's output and carried out the action. Learning to see that hidden layer is the first skill of an agent engineer.
+</Callout>
+
+---
+
+## 2. The AI assistant: a usable product around the model
+
+### WHY do we need one?
+
+A raw model has no memory between requests, no personality and no interface. An assistant wraps the model in an experience people can actually use.
+
+### WHAT is it?
+
+An **AI assistant** typically combines:
+
+- an LLM;
+- a conversational interface;
+- system instructions (its standing rules and tone);
+- conversation history;
+- sometimes tools and connected services, such as web search or document reading.
+
+ChatGPT, Claude and Gemini in their chat apps are assistants. You can ask one to review a PRD, explain a database design or write Python, and it keeps track of the conversation as you go.
+
+### HOW does it work?
+
+<Diagram id="assistant-flow" caption="Every message is sent to the model together with the instructions and the conversation so far.">
+User → Assistant app → (instructions + history + your message) → LLM → reply → User
+</Diagram>
+
+An assistant can have tools. **But having tools does not automatically make it an agent.** The difference lies in what happens after the first answer.
+
+---
+
+## 3. The AI agent: working toward a goal
+
+### WHY do we need agents?
+
+Ask an assistant: *"Analyse my requirements, find what's missing, prepare a PRD, validate it and save it."* It will probably write a decent PRD in a single reply. But a careful human analyst would actually:
+
+1. Read the five existing project documents.
+2. Spot requirements that conflict with each other.
+3. Ask you to clarify.
+4. Write the PRD.
+5. Save it.
+6. Reopen it and check it is complete.
+7. Fix the gaps they find.
+
+That needs more than text generation. It needs something that can **decide what to do next**, **use tools**, and **keep track of where it is**.
+
+### WHAT is an agent?
+
+> An **AI agent** is a system that uses an AI model to interpret an objective, choose actions, use tools, observe the results and keep working toward the goal.
+
+### HOW does it work? The agent loop
+
+<Diagram id="agent-loop" animated loop caption="The agent loop. The agent keeps cycling until the objective is met, it gets stuck, or it needs a human.">
+Objective → Reason / decide → Act through a tool → Observe the result → Decide again (finish, revise, retry or ask a human)
+</Diagram>
+
+The key word is **loop**. An assistant answers and stops. An agent answers, acts, looks at what happened, and decides again.
+
+### Worked example: a PRD agent at work
+
+| Step | The agent thinks | It does | It observes |
+| --- | --- | --- | --- |
+| 1 | I need to know what already exists. | Lists files in `/docs` | Five documents found |
+| 2 | Two of these may disagree. | Reads `scope.md` and `pricing.md` | Scope says "free tier"; pricing has no free plan |
+| 3 | I can't resolve this alone. | Asks the Product Owner | "Free tier is in scope, 3 projects max" |
+| 4 | Now I can write the PRD. | Writes `prd.md` | File saved |
+| 5 | Did I cover everything? | Re-reads `prd.md` against a checklist | Acceptance criteria missing |
+| 6 | Fix the gap. | Edits `prd.md` | Checklist passes |
+| 7 | Ready for review. | Submits for approval | Waiting for human |
+
+Notice step 5. The agent doesn't trust that it wrote a good document; it **checks**. That habit is what separates useful agents from confident text generators.
+
+### Try it: an agent loop in about 40 lines
+
+No framework, no API key. The "model" below is scripted so the code runs anywhere; in a later lesson you will replace it with a real LLM call. Everything else, the tools, the history and the loop with a step limit, is exactly how real agents are structured.
+
+```python title="mini_agent.py"
+# A minimal agent loop in plain Python: no framework, no API key.
+# The "model" is scripted so the loop runs offline; swap it for a real LLM call later.
+from pathlib import Path
+
+def write_file(path: str, content: str) -> str:
+    """Tool: the agent's only way to change the world."""
+    Path(path).write_text(content)
+    return f"wrote {len(content)} characters to {path}"
+
+def read_file(path: str) -> str:
+    """Tool: lets the agent observe what actually happened."""
+    p = Path(path)
+    return p.read_text() if p.exists() else "ERROR: file not found"
+
+TOOLS = {"write_file": write_file, "read_file": read_file}
+
+def scripted_model(objective: str, history: list) -> dict:
+    """Stand-in for an LLM. A real model would choose the next step from the history."""
+    step = len(history)
+    if step == 0:
+        return {"tool": "write_file", "args": {"path": "prd.md",
+                "content": "# PRD\n## Problem\n## Users\n"}}
+    if step == 1:
+        return {"tool": "read_file", "args": {"path": "prd.md"}}
+    if step == 2 and "Acceptance criteria" not in history[-1]["observation"]:
+        return {"tool": "write_file", "args": {"path": "prd.md",
+                "content": "# PRD\n## Problem\n## Users\n## Acceptance criteria\n"}}
+    if step == 3:
+        return {"tool": "read_file", "args": {"path": "prd.md"}}
+    return {"done": True, "summary": "PRD written and checked for required sections."}
+
+def run_agent(objective: str, max_steps: int = 6) -> None:
+    history = []                                      # state: what has happened so far
+    for _ in range(max_steps):                        # control loop, with a hard limit
+        decision = scripted_model(objective, history)    # reason / decide
+        if decision.get("done"):
+            print("DONE:", decision["summary"])
+            return
+        result = TOOLS[decision["tool"]](**decision["args"])   # act through a tool
+        print(f"{decision['tool']} -> {result!r}")
+        history.append({"action": decision, "observation": result})  # observe
+    print("STOPPED: step limit reached, escalating to a human")
+
+if __name__ == "__main__":
+    run_agent("Prepare a PRD that includes acceptance criteria")
+```
+
+Output:
+
+```text
+write_file -> 'wrote 26 characters to prd.md'
+read_file -> '# PRD\n## Problem\n## Users\n'
+write_file -> 'wrote 49 characters to prd.md'
+read_file -> '# PRD\n## Problem\n## Users\n## Acceptance criteria\n'
+DONE: PRD written and checked for required sections.
+```
+
+<Callout type="insight" title="Spot the parts">
+`scripted_model` is where the intelligence sits. `TOOLS` are the agent's hands. `history` is its state. The `for` loop with `max_steps` is the control loop, and its limit is a safety rule. Every agent framework you will meet later is, at its heart, a more capable version of these few lines.
+</Callout>
+
+---
+
+## 4. What makes an agent autonomous?
+
+Autonomy is **not on or off**. It is a dial. The levels below are an illustrative scale used in this course, not an industry standard.
+
+<Diagram id="autonomy-dial" interactive caption="Turn the dial to see what each level of autonomy looks like for a PRD task.">
+| Level | Behaviour | Example |
+| --- | --- | --- |
+| 0 | Responds only | Explains what a PRD is |
+| 1 | Suggests actions | Recommends requirements you may be missing |
+| 2 | Executes single actions | Creates the PRD file |
+| 3 | Executes multi-step tasks | Creates, checks and revises the PRD |
+| 4 | Manages workflows | Coordinates several development agents |
+| 5 | Operates independently within boundaries | Runs a whole development lifecycle under governance rules |
+</Diagram>
+
+You already use this dial in daily life. A satnav that *suggests* a route is level 1. Cruise control that *holds a speed* is level 2. A self-driving taxi that *plans and drives the whole trip, within a city zone*, is closer to level 5. Each step up needs more trust, and tighter boundaries.
+
+### Autonomy is not unlimited access
+
+A Developer Agent might be **allowed** to:
+
+- read the whole project repository;
+- change code on feature branches;
+- run automated tests;
+- commit code.
+
+It should **not** automatically be allowed to:
+
+- delete the production database;
+- change approved requirements;
+- deploy to production;
+- approve its own work.
+
+<Callout type="principle" title="Principle">
+A good agent is not one that can do everything. It is one that knows what it is allowed to do.
+</Callout>
+
+<Callout type="misconception" title="Common misconception">
+"More autonomy means a better agent." More autonomy means a *riskier* agent unless permissions, checks and human approvals grow with it. Lesson 11 returns to this in depth.
+</Callout>
+
+---
+
+## 5. The anatomy of an agent (preview)
+
+Six building blocks turn a model into an agent. Lesson 03 examines each in depth; for now, meet them through a Developer Agent.
+
+<Diagram id="anatomy-preview" interactive caption="Hover each part to see its role in a Developer Agent.">
+| Part | What it does | In a Developer Agent |
+| --- | --- | --- |
+| Model | Provides the intelligence | Claude, Qwen Coder or another coding model |
+| Instructions | Defines role, objective and limits | "Implement only approved user stories. Follow the architecture spec." |
+| Tools | Lets it act on real systems | File reader and editor, terminal, Git, test runner |
+| Memory | Keeps useful knowledge across tasks | Last week's architecture decisions |
+| State | Tracks where the current work stands | "Implementation started; 2 of 5 tests passing; approval pending" |
+| Control loop | Decides what to do next | Continue, use a tool, ask, retry or finish |
+</Diagram>
+
+**Memory and state are different.** Memory stores things worth knowing (*"we chose email login, not social login"*). State tracks where the work is right now (*"tests: 2 of 5 passing"*). Mixing them up is one of the most common design mistakes, and Lesson 03 is largely about keeping them apart.
+
+---
+
+## Exercise: spot the components
+
+You give an AI system this instruction:
+
+> "Develop a login module for my application. Write the code, create the database tables, run the tests and fix any failures."
+
+The system has an LLM, filesystem access, a terminal, a database and a test runner.
+
+On paper, answer:
+
+1. Which steps does the **model** do, and which does a **tool** do?
+2. Where in the work does the **loop** happen?
+3. What must the system **remember** from earlier work, and what must it **track** as current state?
+4. Which actions should need **human approval**?
+
+**Deliverable:** a short table with columns *Step*, *Model or tool?*, *Needs approval?*
+
+<Worksheet id="01-components" />
+
+## Knowledge check
+
+<Quiz />
+
+## Key takeaway
+
+<Takeaway>
+An LLM generates intelligence. An agent uses that intelligence to pursue an objective through actions, observations and decisions.
+</Takeaway>
+
+<NextLesson number={2} teaser="Why not build one super-capable agent? Lesson 02 looks at what goes wrong when one agent does product management, architecture, coding and testing, and when splitting the work is worth the extra complexity." />
