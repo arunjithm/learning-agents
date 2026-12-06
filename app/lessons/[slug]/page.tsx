@@ -11,6 +11,24 @@ import { lessons, pad, partById, parts } from "@/content/course";
 import { baseComponents } from "@/components/mdx";
 import Quiz from "@/components/Quiz";
 import { MarkDone } from "@/components/Worksheet";
+import { ReadingProgress, CodeCopy, OnThisPage } from "@/components/LessonExtras";
+import GithubSlugger from "github-slugger";
+
+function outline(src: string) {
+  const slugger = new GithubSlugger();
+  const out: { id: string; text: string }[] = [];
+  let inCode = false;
+  for (const line of src.split("\n")) {
+    if (line.startsWith("```")) inCode = !inCode;
+    if (inCode) continue;
+    const m = /^(#{2,3}) (.+)$/.exec(line);
+    if (!m) continue;
+    const text = m[2].replace(/\*\*|`|\[([^\]]+)\]\([^)]*\)/g, (_x, a) => a ?? "").trim();
+    const id = slugger.slug(text);
+    if (m[1] === "##") out.push({ id, text: text.replace(/^(\d+)\. /, "$1 · ") });
+  }
+  return out;
+}
 
 export const dynamicParams = false;
 
@@ -36,6 +54,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
   const ready = availableLessons();
 
   let content: React.ReactNode = null;
+  const toc = source ? outline(source) : [];
   if (source && data) {
     const fm = data as LessonFrontmatter;
     const compiled = await compileMDX({
@@ -54,6 +73,8 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
 
   return (
     <div style={{ ["--accent" as string]: part.color }}>
+      <ReadingProgress />
+      {content && <CodeCopy />}
       {/* Header */}
       <header className="relative overflow-hidden border-b border-[var(--line)]">
         <div className="pointer-events-none absolute inset-0 opacity-60" style={{ background: `radial-gradient(60% 80% at 15% 0%, color-mix(in srgb, ${part.color} 22%, transparent), transparent 70%)` }} />
@@ -78,10 +99,13 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
               <div key={p.id} className="mb-5">
                 <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-widest" style={{ color: p.color }}>Part {p.number} · {p.title}</div>
                 {lessons.filter((l) => l.part === p.id).map((l) => (
-                  <Link key={l.slug} href={`/lessons/${l.slug}`}
-                    className={`flex gap-2 rounded-md px-2 py-1 ${l.slug === slug ? "bg-[var(--bg-soft)] font-medium text-[var(--ink)]" : "text-[var(--ink-soft)] hover:text-[var(--ink)]"} ${ready.includes(l.number) ? "" : "opacity-50"}`}>
-                    <span className="font-mono text-[var(--ink-faint)]">{pad(l.number)}</span>{l.short}
-                  </Link>
+                  <div key={l.slug}>
+                    <Link href={`/lessons/${l.slug}`}
+                      className={`flex gap-2 rounded-md px-2 py-1 ${l.slug === slug ? "bg-[var(--bg-soft)] font-medium text-[var(--ink)]" : "text-[var(--ink-soft)] hover:text-[var(--ink)]"} ${ready.includes(l.number) ? "" : "opacity-50"}`}>
+                      <span className="font-mono text-[var(--ink-faint)]">{pad(l.number)}</span>{l.short}
+                    </Link>
+                    {l.slug === slug && <div className="ml-4"><OnThisPage items={toc} /></div>}
+                  </div>
                 ))}
               </div>
             ))}

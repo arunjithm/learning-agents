@@ -193,3 +193,10 @@ main { overflow-x: clip; }
 }
 .mobile-menu summary { list-style: none; cursor: pointer; }
 .mobile-menu summary::-webkit-details-marker { display: none; }
+
+.copy-btn { position: absolute; top: 0.5rem; right: 0.5rem; z-index: 2; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--bg-elev); color: var(--ink-soft); font-size: 0.72rem; padding: 0.2rem 0.55rem; opacity: 0.85; }
+.copy-btn:hover { color: var(--ink); opacity: 1; }
+@media print {
+  header, footer, aside, .copy-btn, .swipe-hint, .mobile-menu { display: none !important; }
+  body { background: #fff !important; }
+}
