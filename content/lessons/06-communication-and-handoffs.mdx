@@ -1,0 +1,235 @@
+---
+number: 6
+slug: communication-and-handoffs
+part: orchestration
+title: Agent Communication, Contracts and Handoffs
+mainQuestion: How do agents exchange reliable work products?
+readingTime: 18
+status: draft
+objectives:
+  - Distinguish communication, delegation, handoff and orchestration.
+  - Explain why free-text handoffs fail between specialised agents.
+  - Write a task contract and a structured completion report.
+  - Tell schema validation apart from domain validation.
+  - Resolve disagreements between agents with evidence and a decision owner.
+  - Choose a communication pattern that fits the system.
+quiz:
+  - q: The Product Agent tells the Architect "we need secure login with good UX", and each later agent builds something different. What is the root cause?
+    options: ["The model is not capable enough", "The handoff was ambiguous", "There were too many agents"]
+    answer: 1
+    explain: Each agent filled the gaps differently. A task contract with explicit constraints and acceptance criteria removes that ambiguity.
+  - q: Which field in a task contract tells an agent when to stop and ask for help?
+    options: ["Expected outputs", "Escalation conditions", "Task ID"]
+    answer: 1
+    explain: Escalation conditions name the situations, like a missing security requirement, where the agent must stop rather than guess.
+  - q: A completion report is perfectly valid JSON. What does that prove?
+    options: ["The work is correct", "The report has the right structure, nothing more", "The tests passed"]
+    answer: 1
+    explain: Schema validation checks structure. Domain validation, such as actually reading test results, checks whether the content is acceptable.
+  - q: The Architect and Performance agents disagree on a database. What is the best way to settle it?
+    options: ["Ask another LLM to pick the most persuasive answer", "Collect evidence, check requirements, and let the decision owner decide and record why", "Let the agent that spoke last win"]
+    answer: 1
+    explain: Disagreements are settled by evidence and an accountable owner, and the decision and its rationale are recorded.
+  - q: Several components need to react whenever a requirement changes. Which pattern fits?
+    options: ["Request-response", "Publish-subscribe", "Review cycle"]
+    answer: 1
+    explain: The change is published once as an event, and every interested component consumes it.
+---
+
+<Hero diagram="telephone-game" />
+
+## The central question
+
+Suppose the Product Agent tells the Architect Agent:
+
+> "We need a secure login system with a good user experience."
+
+The Architect reads that as email and password. The Developer implements social login. QA tests only the successful-login path. The Reviewer assumes multi-factor authentication is included.
+
+Every agent did reasonable work. The application is still wrong. **The problem isn't model quality. The handoff was ambiguous.**
+
+Natural language is useful, but it is not enough as the *only* interface between specialised agents.
+
+<Callout type="analogy" title="An analogy to carry through the lesson">
+A hospital shift change doesn't work by the outgoing nurse saying "everyone's fine, keep an eye on bed 4". It uses a structured handover: patient, situation, background, assessment, recommendation. Same people, same skills; the structure is what stops things falling through the gaps.
+</Callout>
+
+---
+
+## 1. WHAT: communication versus handoff
+
+<Diagram id="four-verbs" caption="Four related ideas. Only a handoff transfers responsibility.">
+
+| Term | What happens | Example |
+| --- | --- | --- |
+| Communication | Agents exchange information | The Architect asks the Product Agent a question |
+| Delegation | One agent assigns work to another | The orchestrator asks QA to write test cases |
+| Handoff | Responsibility and a defined work product move to another agent | Requirements pass from Product to Architect |
+| Orchestration | The system controls when and how all of the above happen | The workflow engine routes the handoff and checks it |
+
+</Diagram>
+
+A good handoff is more than a message. It carries a **task contract**.
+
+---
+
+## 2. WHAT: the task contract
+
+A **task contract** says exactly what is being handed over and what "done" means.
+
+| Field | Purpose |
+| --- | --- |
+| Task ID | Unique identifier |
+| Objective | What must be achieved |
+| Assigned role | Which agent owns the task |
+| Inputs | Required source artefacts |
+| Constraints | Rules the agent must follow |
+| Expected outputs | What it must produce |
+| Acceptance criteria | How the result will be evaluated |
+| Dependencies | What must already be complete |
+| Deadline or budget | Execution limits, if any |
+| Escalation conditions | When it must stop and ask for help |
+
+<Diagram id="contract-builder" caption="Build a contract: pick the fields and watch the YAML assemble.">
+
+```yaml title="AUTH-014.yaml (illustrative)"
+task_id: AUTH-014
+assigned_role: developer
+objective: Implement email-based password reset
+inputs:
+  - requirements/authentication.md
+  - architecture/authentication-design.md
+constraints:
+  - Do not implement social login
+  - Do not store reset tokens in plaintext
+  - Do not modify production data
+expected_outputs:
+  - Password reset endpoint
+  - Token validation
+  - Automated tests
+acceptance_criteria:
+  - Valid reset token permits password change
+  - Expired token is rejected
+  - Reused token is rejected
+  - Invalid token does not disclose account existence
+escalation:
+  - Missing security requirement
+  - Contradictory architecture decision
+```
+
+</Diagram>
+
+This is an illustrative contract, not a required syntax. Notice how much ambiguity it removes: the developer can't "helpfully" add social login, QA knows exactly which four behaviours to test, and the agent knows the two situations in which it must stop and ask.
+
+<Callout type="insight" title="Read the last acceptance criterion again">
+"Invalid token does not disclose account existence." Nobody would think to test that from "secure login with good UX". Good contracts carry the expert knowledge that vague requests leave out.
+</Callout>
+
+---
+
+## 3. WHAT: structured outputs
+
+The return journey matters as much as the request. Agents should produce predictable results that the receiving system can inspect:
+
+```json title="completion-report.json"
+{
+  "task_id": "AUTH-014",
+  "status": "completed",
+  "summary": "Password reset implemented",
+  "artifacts": [
+    "src/auth/password_reset.py",
+    "tests/test_password_reset.py"
+  ],
+  "checks": {
+    "unit_tests": "passed",
+    "lint": "passed"
+  },
+  "unresolved_issues": [],
+  "requires_human_approval": false
+}
+```
+
+Structured output makes results easy to **validate, store, route and audit**. The orchestrator can read `checks.unit_tests` directly instead of hoping a paragraph of prose mentions it.
+
+<Diagram id="two-validations" caption="Two different checks: is it well-formed, and is it actually right?">
+
+| Check | Question | Example |
+| --- | --- | --- |
+| Schema validation | Is the report shaped correctly? | `status` is one of `completed`, `failed`, `blocked` |
+| Domain validation | Is the content acceptable? | The test report file really shows 0 failures |
+
+</Diagram>
+
+<Callout type="misconception" title="Common misconception">
+"The output is valid JSON, so the work is done." Valid JSON proves the agent can fill in a form. An agent can report `"unit_tests": "passed"` without running a single test. Check the evidence the report points to.
+</Callout>
+
+---
+
+## 4. WHAT: handling disagreement
+
+Agents will disagree. For example:
+
+- the **Architect Agent** recommends a relational database;
+- a **Performance Agent** recommends a document database;
+- the **Security Agent** raises concerns about the proposed data access pattern.
+
+The system needs a **conflict-resolution process**:
+
+<Diagram id="disagreement-flow" caption="Settle disagreements with evidence and an accountable owner." />
+
+1. Identify the precise disagreement.
+2. Collect the evidence and assumptions behind each position.
+3. Check the approved requirements and constraints.
+4. Ask the relevant **decision owner** to weigh the trade-offs.
+5. Record the final decision and its rationale.
+6. Update affected artefacts and notify dependent agents.
+
+<Callout type="warning" title="Don't outsource the verdict to eloquence">
+Never settle a disagreement by asking another LLM to pick the most persuasive answer. Persuasive and correct are different things, and the decision needs an owner who is accountable for it.
+</Callout>
+
+---
+
+## 5. HOW: communication patterns
+
+<Diagram id="comm-patterns" caption="Five ways agents can talk. Pick one to see the message flow." />
+
+| Pattern | How it works | Good for |
+| --- | --- | --- |
+| Request-response | An agent asks for a specific result and gets a reply | Simple, direct tasks |
+| Publish-subscribe | An agent publishes an event; interested components react | "Requirements v1.5 approved" must reach several agents |
+| Shared workspace | Agents read and write controlled project artefacts | Long-lived documents like the requirements baseline |
+| Delegation | A parent assigns a task to a specialist | Hierarchical planning |
+| Review cycle | One agent produces work, another evaluates it | Code review, requirements challenge |
+
+The right pattern depends on the system. A small project may need only task requests and structured results. A larger one may benefit from event-driven communication.
+
+---
+
+## Exercise: design the Product → Architect handoff
+
+For ProjectTracker, design the handoff from the Product Agent to the Architect Agent. Specify:
+
+- the required input documents;
+- the task contract;
+- the expected architecture deliverables;
+- how unresolved requirements are reported;
+- how the Architect signals completion;
+- how the orchestrator validates the handoff.
+
+**Deliverable:** one task contract and one structured completion report.
+
+<Worksheet id="06-handoff" />
+
+## Knowledge check
+
+<Quiz />
+
+## Key takeaway
+
+<Takeaway>
+Between agents, a message is not a handoff. Hand over a contract, get back a structured report, and check the evidence, not just the format.
+</Takeaway>
+
+<NextLesson number={7} teaser="Contracts point at documents. But which version is the real one? Lesson 07 designs the context, knowledge and memory architecture that keeps every agent on the same page." />

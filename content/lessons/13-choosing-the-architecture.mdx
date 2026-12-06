@@ -1,0 +1,245 @@
+---
+number: 13
+slug: choosing-the-architecture
+part: governance-build
+title: Choosing the Architecture and Implementation Technology
+mainQuestion: How do you pick a framework without letting the framework pick your design?
+readingTime: 15
+status: draft
+objectives:
+  - Translate conceptual requirements into a technical architecture.
+  - Understand what an agent framework is actually responsible for.
+  - Evaluate frameworks against explicit criteria, not popularity.
+  - Distinguish a framework from a runtime, a workflow engine and a model provider.
+  - Define an implementation architecture for your project.
+quiz:
+  - q: What is the usual mistake when starting an agent project?
+    options: ["Writing requirements first", "Choosing a framework first and shaping the problem around it", "Building a proof of concept"]
+    answer: 1
+    explain: Establish what the system must do, then check whether a framework provides it.
+  - q: A framework handles orchestration and agent loops. Which layer do you still most likely need to design yourself?
+    options: ["None; frameworks provide everything", "Governance, evaluation and observability policies for your project", "The model's weights"]
+    answer: 1
+    explain: Frameworks rarely cover every layer. Permissions, evals and audit needs are specific to your system.
+  - q: Which of these is a model provider rather than an orchestration framework?
+    options: ["A workflow engine", "A hosted LLM API", "A state machine library"]
+    answer: 1
+    explain: The model provider supplies reasoning. Coordination, state and tools are separate responsibilities.
+  - q: Why build a small proof of concept before committing to a framework?
+    options: ["To compare candidates on your actual workload and criteria", "Because documentation is always wrong", "To avoid writing an ADR"]
+    answer: 0
+    explain: A proof of concept turns opinions into evidence you can compare against explicit criteria.
+  - q: What should an architecture decision record capture?
+    options: ["Only the chosen technology", "The context, options considered, criteria, decision and rationale", "The framework's marketing claims"]
+    answer: 1
+    explain: The rationale is what lets a future reader (or agent) understand and revisit the decision.
+---
+
+<Hero diagram="architecture-hero" />
+
+## The central question
+
+You now know what the system has to do: which agents, which workflow, which tools, which memory, which gates. Only now is it time to ask *what to build it with*.
+
+<Callout type="analogy" title="An analogy to carry through the lesson">
+You don't choose a kitchen before you know what the restaurant will cook. A pizzeria needs a wood-fired oven; a sushi bar needs refrigeration and a long counter. Buying the shiny combination oven first, then designing the menu around it, is how you end up with a sushi bar that mostly sells pizza.
+</Callout>
+
+---
+
+## 1. WHY: understand the architecture before choosing a framework
+
+A common mistake is to start with a framework and then shape the problem around whatever it does well. Instead, establish what the system must do. Only then can you tell whether a framework provides the capabilities you need, or whether something simpler is a better fit.
+
+<Callout type="misconception" title="Common misconception">
+"Everyone uses framework X, so it must be right for us." Popularity tells you about community size and examples, which do matter. It says nothing about whether X fits *your* state, governance and evaluation needs.
+</Callout>
+
+---
+
+## 2. WHAT: the technology layers
+
+A conceptual system breaks down into layers. Each layer is a responsibility, not a product.
+
+<Diagram id="layer-stack" caption="Ten responsibilities. A framework usually covers some of them, never all.">
+
+| Layer | Responsibility |
+| --- | --- |
+| User interface | Accept objectives and show progress |
+| Orchestration | Coordinate tasks and transitions |
+| Agent runtime | Execute individual agent loops |
+| Model gateway | Connect to model providers |
+| Tool layer | Provide filesystem, terminal, Git and other capabilities |
+| Knowledge layer | Store and retrieve project artefacts |
+| State store | Persist workflow progress |
+| Evaluation layer | Run quality checks |
+| Observability | Record actions, errors, latency and cost |
+| Governance | Enforce permissions and approvals |
+
+</Diagram>
+
+A framework may provide several of these layers. Rarely should you assume it provides all of them.
+
+<Compare>
+<CompareItem title="Framework">
+A library that gives you building blocks for agent loops, orchestration or both, for example graph-based workflows, agent roles and tool bindings.
+</CompareItem>
+<CompareItem title="Runtime">
+The thing that actually executes an agent's loop: calls the model, runs tools, feeds results back, stops at a limit.
+</CompareItem>
+<CompareItem title="Workflow engine">
+Durable sequencing, retries, timers and checkpoints. It can run agent steps, but it would also run any other kind of job.
+</CompareItem>
+<CompareItem title="Model provider">
+Supplies the reasoning, through an API or a local server. It doesn't coordinate anything by itself.
+</CompareItem>
+</Compare>
+
+---
+
+## 3. WHAT: framework evaluation criteria
+
+Score every candidate against the same list:
+
+<Diagram id="criteria-radar" caption="Use the same criteria for every candidate so the comparison is fair.">
+
+- Single-agent support
+- Multi-agent support
+- Sequential and parallel workflows
+- Conditional routing
+- Persistent state
+- Checkpointing and recovery
+- Human-in-the-loop support
+- Tool integration
+- Model-provider flexibility
+- Structured outputs
+- Observability
+- Evaluation support
+- Security and permissions
+- Deployment complexity
+- Documentation and maintenance
+
+</Diagram>
+
+<Callout type="hint" title="Weight the criteria">
+Not every criterion matters equally. For ProjectTracker, *checkpointing*, *human-in-the-loop* and *security and permissions* are must-haves (Lessons 5 and 11). *Parallel workflows* is a nice-to-have. Decide the weights **before** you look at any candidate, or you'll unconsciously weight towards the one you already like.
+</Callout>
+
+---
+
+## 4. WHAT: frameworks are not interchangeable
+
+Examples from the ecosystem include:
+
+- **LangGraph**, graph-based, stateful agent workflows;
+- **CrewAI**, role-based multi-agent teams;
+- **Microsoft Agent Framework**, agents and multi-agent workflows in the Microsoft ecosystem;
+- **OpenAI's agent-building capabilities**, agents, tools and handoffs around OpenAI models;
+- **Direct model APIs with your own orchestration layer**, the "no framework" option.
+
+<Callout type="warning" title="Verify before you choose">
+Features and maturity in this space change quickly. The one-line descriptions above are orientation, not a review. Read the current documentation and try the features you need before selecting one.
+</Callout>
+
+The learning goal isn't to memorise framework names. It's to recognise **which architectural responsibility each tool solves**, so you can see what is left for you to build.
+
+### Worked example: mapping a candidate onto the layers
+
+Suppose a candidate framework offers graph workflows with checkpoints, tool binding and pluggable model providers. Mapped onto the layers:
+
+| Layer | Covered by the framework? | What's left for you |
+| --- | --- | --- |
+| Orchestration | Yes, graph workflows | Define the actual graph and its failure routes |
+| Agent runtime | Yes | Instruction cards and output contracts |
+| Model gateway | Partly, pluggable providers | Routing policy from Lesson 12 |
+| Tool layer | Bindings only | The tools themselves, plus their permission scopes |
+| State store | Checkpoints | Choose and operate the storage behind them |
+| Evaluation | No | Eval dataset and gates from Lesson 10 |
+| Governance | No | Policy checks and approvals from Lesson 11 |
+
+That last column is your real workload, whichever framework you pick.
+
+---
+
+## 5. HOW: the architecture decision process
+
+<Diagram id="adr-flow" caption="Eleven steps from requirements to a recorded decision.">
+
+1. Document functional requirements.
+2. Document non-functional requirements.
+3. Identify agent responsibilities.
+4. Define workflow patterns.
+5. Define tool and permission requirements.
+6. Define memory and state requirements.
+7. Establish evaluation and observability requirements.
+8. Shortlist technologies.
+9. Build a small proof of concept.
+10. Compare results against explicit criteria.
+11. Record the architecture decision and rationale.
+
+</Diagram>
+
+Notice that technology appears at step 8. Steps 1 to 7 are everything you've done in Lessons 1 to 12.
+
+### What an ADR looks like
+
+An **architecture decision record** (ADR) is a short document that captures one decision. A minimal template:
+
+```markdown
+# ADR-007: Orchestration approach for ProjectTracker
+
+## Status
+Proposed
+
+## Context
+Six agents, sequential workflow with two human approval gates,
+retry limit of 2 per task, must resume after interruption.
+
+## Options considered
+A. Custom runtime: direct model API + our own state machine
+B. Framework-based orchestration (candidate: <name, version>)
+
+## Criteria (weight)
+Checkpointing (3), human-in-the-loop (3), permissions (3),
+observability (2), learning value (2), deployment complexity (1)
+
+## Proof-of-concept results
+<one table: each option scored against each criterion, with evidence>
+
+## Decision
+<option>, because <rationale tied to the criteria>
+
+## Consequences
+What becomes easier, what becomes harder, when to revisit.
+```
+
+<Callout type="insight" title="Why bother writing it down">
+Six months from now, someone (possibly an agent reading your knowledge layer) will ask "why didn't we use X?". The ADR answers in one minute, and it says exactly which assumption would have to change for the decision to change.
+</Callout>
+
+---
+
+## Exercise: write an ADR
+
+Create an architecture decision record that compares at least two implementation approaches:
+
+- a lightweight custom agent runtime;
+- a framework-based orchestration system.
+
+Compare them on **complexity, flexibility, maintainability, state management, observability, reliability and learning value**. Build the smallest proof of concept you can for each (one agent, one tool, one approval gate) before you score them.
+
+**Deliverable:** an architecture decision record and a proposed technology stack.
+
+<Worksheet id="13-adr" />
+
+## Knowledge check
+
+<Quiz />
+
+## Key takeaway
+
+<Takeaway>
+Design the responsibilities first, then find out which ones a framework actually covers, then prove it with a small build and record why you chose it.
+</Takeaway>
+
+<NextLesson number={14} teaser="Time to build. The final lesson turns everything into a working system, one validated layer at a time." />

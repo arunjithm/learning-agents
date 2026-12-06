@@ -1,0 +1,353 @@
+---
+number: 3
+slug: anatomy-of-an-agent
+part: foundations
+title: "Anatomy of an AI Agent"
+mainQuestion: What actually makes an agent function?
+readingTime: 24
+status: draft
+objectives:
+  - Write agent instructions that define role, objective, constraints, outputs and stopping conditions.
+  - Explain how tool calling works, and why the host, not the model, executes tools.
+  - Distinguish working, episodic, semantic and procedural memory.
+  - Explain the difference between memory and state.
+  - Separate permissions, policies, approvals and audit, and apply least privilege.
+  - Describe the agent runtime and the full ten-step execution loop.
+quiz:
+  - q: The Developer Agent needs to know why email login was chosen over social login. Where should it look?
+    options: ["Workflow state", "Architecture or decision knowledge", "Terminal output"]
+    answer: 1
+    explain: The reason behind a decision is persistent project knowledge. Workflow state only tells us where the work stands.
+  - q: The Developer Agent can edit source files, but deployment needs human approval. What does this show?
+    options: ["Memory management", "Model routing", "Permission and approval policies"]
+    answer: 2
+    explain: The agent can do authorised implementation work but cannot perform a restricted deployment on its own.
+  - q: Development is complete but testing hasn't started. Where is this recorded?
+    options: ["Workflow state", "The agent's personality instructions", "Semantic memory"]
+    answer: 0
+    explain: Stage statuses describe where the work currently stands, which is state.
+  - q: The agent runs a test, sees an error and changes its code. What makes this agent behaviour?
+    options: ["Only text generation", "An action-observation-decision loop", "A memory lookup"]
+    answer: 1
+    explain: The agent treats tool results as observations and chooses its next action from them.
+  - q: The Reviewer Agent must independently assess code quality. What access fits best?
+    options: ["Full production write access", "Read-only access to source and tests", "Unrestricted deployment access"]
+    answer: 1
+    explain: Read-only access supports independent inspection while preventing unintended changes.
+---
+
+<Hero diagram="exploded-agent" />
+
+## The central question
+
+Give an LLM this instruction: *"Build a task management application. Analyse the requirements, design it, implement it, test it and report the results."* It will write a convincing description of how it would do all that.
+
+But can it create project files? Run code? Inspect a database? Remember a decision made three days ago? Know whether it's allowed to deploy?
+
+Not by itself. **Those capabilities come from the agent's architecture.** This lesson takes an agent apart, piece by piece.
+
+<Callout type="analogy" title="An analogy to carry through the lesson">
+Think of a new employee. Their **brain** is the model. Their **job description** is the instructions. Their **laptop and accounts** are the tools. Their **notebook and the company wiki** are memory. The **task board** showing what's in progress is state. Their **access badge** decides which doors open: permissions and policies.
+</Callout>
+
+---
+
+## 1. The six components
+
+| Component | What it does | The question it answers |
+| --- | --- | --- |
+| Model | Interprets information and makes decisions | How does the agent reason? |
+| Instructions | Defines role and behaviour | What is it supposed to do? |
+| Tools | Enable actions | What can it actually do? |
+| Memory | Retains useful information | What can it remember? |
+| State | Tracks the current execution | Where does the work stand? |
+| Permissions and policies | Control what it may do | What is it allowed to do? |
+
+The components only work together. A model without tools can describe an action but not perform it. Tools without instructions get used wrongly. Memory without state keeps knowledge but loses track of progress.
+
+<Callout type="note" title="Connecting to Lesson 01">
+Lesson 01 listed six building blocks with a **control loop** in place of permissions. Both views are right: the full anatomy has seven parts. The loop ties the other six together, and we'll see it in section 7.
+</Callout>
+
+---
+
+## 2. Instructions
+
+### WHY does an agent need instructions?
+
+Hire six people and tell each of them only: *"Help me build the application."* The analyst starts coding. The developer redesigns the business process. The tester changes the requirements. Everyone interprets the job differently.
+
+Instructions give an agent its **operational identity**.
+
+### WHAT are instructions?
+
+The rules and guidance that define:
+
+- who the agent is and what responsibility it owns;
+- its objective;
+- which information and tools to use;
+- the constraints it must follow;
+- the output it must produce;
+- when to stop, or ask for help.
+
+| Term | Meaning |
+| --- | --- |
+| System instructions | The highest-level behavioural guidance |
+| Developer instructions | Application rules set by the system's builder |
+| User instructions | The request the user makes |
+| Task instructions | The specific assignment within a workflow |
+
+The exact hierarchy, and what happens when they conflict, depends on the platform.
+
+### HOW: a good instruction set
+
+<Diagram id="instruction-card" caption="A Product Agent defined by instructions alone: same model, different job.">
+
+| Section | Product Agent |
+| --- | --- |
+| Role | Senior product analyst responsible for discovery and requirements |
+| Objective | Turn a product idea into a structured, testable requirements specification |
+| Responsibilities | Users and their problems; functional and non-functional requirements; business rules; assumptions, dependencies and risks; acceptance criteria |
+| Constraints | Don't invent missing business requirements. Separate facts from assumptions. Flag ambiguities for a human. Don't write code. Don't approve your own requirements. |
+| Expected output | Problem statement, user analysis, requirements, business rules, acceptance criteria, open questions and risks |
+| Completion condition | Complete enough for architecture, with unresolved decisions written down |
+
+</Diagram>
+
+We haven't changed the model at all, only the agent's responsibility, boundaries and expected behaviour. **An agent's role comes from its configuration, not from the model's name.** One model can power a Product Agent, an Architect Agent and a QA Agent.
+
+<Callout type="insight" title="The most underrated line">
+"Completion condition" is the line beginners leave out, and it's the one that stops an agent either quitting too early or polishing forever. If you can't say when the job is done, neither can the agent.
+</Callout>
+
+---
+
+## 3. Tools
+
+### WHY does an agent need tools?
+
+Ask an LLM to *"create a folder called ProjectTracker and write a Python app inside it."* It can generate the code. But generating code as text and creating a file are two different operations.
+
+### WHAT is a tool?
+
+A **tool** is an external capability exposed to an agent through a defined interface.
+
+| Tool | Capability |
+| --- | --- |
+| File reader / writer | Read, create or modify files |
+| Terminal | Execute commands |
+| Git | Inspect and manage source control |
+| Database connector | Query or modify records |
+| Browser | Retrieve information from websites |
+| Test runner | Execute automated tests |
+| Deployment connector | Deploy an application |
+
+The model decides whether a tool is needed and produces a **structured tool request**. The **host application** executes it and returns the result. The model never gains filesystem or terminal access by magic.
+
+### HOW does tool execution work?
+
+<StepThrough diagram="tool-call">
+1. **Objective**: "Check whether the project has a Python environment configured."
+2. **Reasoning**: "I need to inspect the environment."
+3. **Tool request**: the model outputs a structured call, for example `{"tool": "terminal", "command": "python3 --version"}`.
+4. **Execution**: the host runs the command and captures the output.
+5. **Observation and decision**: the model reads `Python 3.12.4` and decides what to do next.
+</StepThrough>
+
+Step 5 is the important one. The agent doesn't stop after one call:
+
+- Python exists → inspect the project's dependencies.
+- Python is missing → report the missing prerequisite.
+- The command fails → investigate why.
+- Permission denied → request access or report the limitation.
+
+### Not all tools are equal
+
+Reading a file, modifying a file, and deleting a whole project directory are very different levels of risk. Expose only what each agent needs. A Reviewer Agent might get **read-only** access to source, tests and architecture documents; it has no reason to change code. This is the **principle of least privilege**.
+
+---
+
+## 4. Memory
+
+### WHY does an agent need memory?
+
+The Product Agent established: *"Authentication uses email login. Social login is excluded from the first release."* Three days later, the Developer Agent starts work. If that decision isn't available, it might add Google login because it seems useful. An important product decision has been lost.
+
+### WHAT is memory?
+
+Information retained or retrieved beyond the current interaction, so an agent can use it later.
+
+<Diagram id="memory-types" caption="Four kinds of memory, borrowed from how psychologists describe human memory.">
+
+| Memory type | Purpose | Example | Human parallel |
+| --- | --- | --- | --- |
+| Working | What's available during current reasoning | The requirements under discussion | What you're thinking about right now |
+| Episodic | A record of past events | Why a design was rejected | Remembering last Tuesday's meeting |
+| Semantic | Stable facts and knowledge | Authentication rules | Knowing Paris is the capital of France |
+| Procedural | Reusable ways of doing things | The standard test-generation process | Knowing how to ride a bike |
+
+</Diagram>
+
+These are conceptual categories, not components every framework implements separately.
+
+### HOW should memory work?
+
+For our project, the knowledge that must persist includes the **requirements baseline**, **architecture decisions**, **technical conventions** and **decision history**. An agent should **retrieve what's relevant** to its current task, not load every document into every conversation.
+
+This is where you'll meet **Retrieval-Augmented Generation (RAG)**: retrieving relevant external information and giving it to the model as context. Lesson 07 covers it properly. For now:
+
+- memory **preserves** useful knowledge;
+- retrieval **finds** the relevant part;
+- the model **uses** it to decide.
+
+Memory doesn't guarantee the agent remembers, or interprets correctly. Retrieval quality, freshness and the authority of the source all matter.
+
+---
+
+## 5. State: the most important distinction in this lesson
+
+### WHY is state different from memory?
+
+Our app's approved requirements are *user registration, login, project creation and task management*. That's **project knowledge**.
+
+Right now, requirements are approved, architecture is approved, development is in progress, and testing and review haven't started. That's **execution state**.
+
+### WHAT is state?
+
+The structured information describing the current condition of a running task or workflow:
+
+```json title="state.json (illustrative)"
+{
+  "project": "ProjectTracker",
+  "workflow_status": "in_progress",
+  "current_stage": "development",
+  "requirements_status": "approved",
+  "architecture_status": "approved",
+  "development_status": "in_progress",
+  "testing_status": "pending",
+  "review_status": "pending",
+  "human_approval_required": false
+}
+```
+
+### HOW does state control execution?
+
+The orchestrator reads the state and decides what happens next:
+
+| Current state | Next action |
+| --- | --- |
+| Requirements pending | Invoke Product Agent |
+| Requirements approved | Invoke Architect Agent |
+| Architecture approved | Invoke Developer Agent |
+| Development completed | Invoke QA Agent |
+| Tests failed | Return to Developer Agent |
+| Tests passed | Invoke Reviewer Agent |
+| Review approved | Prepare release assessment |
+
+<Diagram id="memory-vs-state" caption="Memory tells an agent what it knows. State tells the system where the work stands." />
+
+A robust system also **persists** state, so a workflow can resume after an interruption instead of starting again.
+
+<Callout type="misconception" title="Common misconception">
+"The chat history is the agent's memory and state." Chat history is a scroll of everything said, in order. It's a poor memory (the important decision is buried on page 40) and a poor state (is testing done? you'd have to re-read and guess). Store knowledge and state as structured, deliberate records.
+</Callout>
+
+---
+
+## 6. Permissions and policies
+
+### WHY do agents need them?
+
+A Developer Agent can access your files, terminal, GitHub, production database and deployment environment. You ask it to fix a small UI defect. It spots a database issue and decides to modify the production database as part of the fix. Technically it can. Should it?
+
+<Callout type="principle" title="Principle">
+Capability does not imply authority.
+</Callout>
+
+### WHAT is the difference?
+
+| Concept | Meaning | Example |
+| --- | --- | --- |
+| Permission | What an agent can technically access or execute | Can read project files |
+| Policy | Rules about when and how a capability may be used | Must not modify production data |
+| Approval | Explicit authorisation for one particular action | A human approves this deployment |
+| Audit | A record of what happened | Agent modified three files |
+
+### HOW: design permission levels
+
+<Diagram id="permission-ladder" caption="Four permission tiers proposed for this course. Not an industry standard." />
+
+| Agent | Recommended access |
+| --- | --- |
+| Product Agent | Read and write requirements artefacts |
+| Architect Agent | Read project knowledge; write architecture documents |
+| Developer Agent | Read and write source code; run approved development commands |
+| QA Agent | Read source; write tests; run test suites |
+| Reviewer Agent | Mostly read-only |
+| Release Agent | Prepare release artefacts; deployment needs explicit approval |
+
+For a personal learning project, keep deployment and destructive operations behind human approval. This is **human-in-the-loop (HITL)**: a person takes part at defined decision points, instead of the agent making every decision on its own.
+
+---
+
+## 7. HOW do all the components work together?
+
+You instruct the system: *"Implement the user registration feature."*
+
+<Diagram id="execution-loop" caption="The ten-step execution loop. Click through each step." />
+
+Within that loop, the agent iterates: it writes registration code, runs the tests, sees they fail because password validation is missing, inspects the failure, fixes the code, re-runs the tests and reports.
+
+But the loop needs **termination conditions**, or an agent can keep retrying, rewriting files and spending money without progress. Eventually we'll implement:
+
+- maximum execution steps;
+- time and token budgets;
+- retry limits and failure thresholds;
+- escalation to a human;
+- explicit completion criteria.
+
+---
+
+## 8. Agent versus agent runtime
+
+An agent is not necessarily one piece of software. The **runtime** is the surrounding environment that makes it work.
+
+| Component | Responsibility |
+| --- | --- |
+| LLM | Reasoning and generation |
+| Agent definition | Instructions, role and configuration |
+| Agent runtime | Runs the agent's interaction loop |
+| Tool infrastructure | Provides external capabilities |
+| Memory system | Stores and retrieves knowledge |
+| Workflow engine | Coordinates execution and state |
+| Permission system | Enforces access and approval policies |
+
+Why does this matter? When you evaluate agent platforms later, you need to know **which of these responsibilities each one actually provides**. One may offer a model interface and tools but no durable workflow state; another may orchestrate several agents but leave memory and permissions to you. Evaluate capabilities, not marketing terms.
+
+---
+
+## Exercise: design a Developer Agent
+
+Write the definition of ProjectTracker's **Developer Agent**:
+
+1. **Instructions**: role, objective, constraints, expected output and completion condition.
+2. **Tools**: which ones, and which are read-only.
+3. **Memory**: what it must be able to retrieve.
+4. **State**: which fields it reads, and which it may update.
+5. **Permissions**: what it may do alone, and what needs approval.
+
+**Deliverable:** an agent definition card covering all five.
+
+<Worksheet id="03-developer-agent" />
+
+## Knowledge check
+
+<Quiz />
+
+## Key takeaway
+
+<Takeaway>
+A model becomes a useful agent only inside a controlled environment: clear responsibilities, real capabilities, reliable knowledge and firm boundaries. Memory says what it knows; state says where the work stands.
+</Takeaway>
+
+<NextLesson number={4} teaser="We know what an agent is made of. Now: how does it decide what to do next? Lesson 04 covers reasoning, planning, task decomposition, ReAct, Plan-and-Execute and reflection." />

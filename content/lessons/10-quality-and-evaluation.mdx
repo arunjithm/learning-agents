@@ -1,0 +1,199 @@
+---
+number: 10
+slug: quality-and-evaluation
+part: se-agents
+title: Quality Engineering and Agent Evaluation
+mainQuestion: How do we know the system is producing good work?
+readingTime: 18
+status: draft
+objectives:
+  - Explain why agents must be judged on behaviour and evidence, not prose.
+  - Distinguish five levels of evaluation, from model to system.
+  - Choose a balanced set of metrics without optimising one in isolation.
+  - Define evidence-based quality gates for each lifecycle stage.
+  - Build an evaluation dataset that includes the hard cases.
+quiz:
+  - q: An agent says "all tests pass", but the test command never ran. Which kind of evaluation would catch this?
+    options: ["Reading the agent's summary", "Checking the actual tool calls and test results", "Asking the agent if it is sure"]
+    answer: 1
+    explain: Agent evaluation inspects behaviour, such as which tools ran and what they returned, rather than the claim.
+  - q: Does the Developer Agent fix a given defect? Which evaluation level is this?
+    options: ["Model evaluation", "Agent evaluation", "System evaluation"]
+    answer: 1
+    explain: Agent evaluation measures one agent's performance on a task.
+  - q: A system completes 98% of tasks but regularly violates a safety policy. Is it successful?
+    options: ["Yes, 98% is excellent", "No. Safety is a gate, not a trade-off", "It depends on cost"]
+    answer: 1
+    explain: Don't optimise one metric in isolation. High completion with poor safety is not success.
+  - q: Which case belongs in an evaluation dataset?
+    options: ["Only straightforward features", "A task that should be escalated to a human", "Only tasks the agent already passed"]
+    answer: 1
+    explain: The hard cases, such as ambiguity, permission denial and required escalation, reveal far more than easy successes.
+  - q: You change the Developer Agent's instructions. What should you run?
+    options: ["Nothing; instructions are not code", "The evaluation dataset again, as a regression test", "Only a new, easy task"]
+    answer: 1
+    explain: Changing instructions or models can break behaviour that used to work. Re-run the evals.
+---
+
+<Hero diagram="gate-pipeline" />
+
+## The central question
+
+An agent can produce a convincing response while failing the actual objective:
+
+- it says the code was tested, but **the test command never ran**;
+- it claims full requirement coverage, but **one acceptance criterion is missing**;
+- it reports a successful deployment, but **the deployment service returned an error**;
+- it fixes one defect and **introduces another**.
+
+So we evaluate the agent's **behaviour**, not the quality of its prose.
+
+<Callout type="analogy" title="An analogy to carry through the lesson">
+A driving test isn't an essay about driving. The examiner sits in the car, watches what you actually do at junctions, and fails you instantly for one dangerous move, however smooth the rest was. Agent evaluation works the same way: observed behaviour, a scorecard, and some instant fails.
+</Callout>
+
+---
+
+## 1. WHAT: five levels of evaluation
+
+<Diagram id="eval-pyramid" caption="Evaluation from a single model up to the whole operating system.">
+
+| Level | What is evaluated | Example |
+| --- | --- | --- |
+| Model | Model capability | A code-reasoning benchmark |
+| Agent | One agent's task performance | Can the Developer Agent fix a defect? |
+| Tool | Tool interaction | Does it use the test runner correctly? |
+| Workflow | The end-to-end process | Does requirements-to-review complete correctly? |
+| System | Overall operational quality | Reliability, cost, safety and traceability |
+
+</Diagram>
+
+A great model score doesn't guarantee a good agent, and good agents don't guarantee a good workflow. You need evidence at each level.
+
+---
+
+## 2. WHAT: metrics
+
+<Diagram id="metrics-dashboard" caption="A balanced dashboard. Illustrative numbers only." />
+
+Useful metrics include:
+
+- task success rate;
+- acceptance-criteria coverage;
+- test pass rate;
+- **defect escape rate** (defects found after release);
+- tool-call success rate and unnecessary tool calls;
+- retry frequency;
+- **human intervention rate**;
+- **policy violation rate**;
+- average completion time;
+- **cost per successful task**.
+
+<Callout type="warning" title="Goodhart's law">
+"When a measure becomes a target, it ceases to be a good measure." Push an agent only on task completion and it learns to declare tasks complete. Never optimise one metric in isolation: high completion with poor safety is not success.
+</Callout>
+
+---
+
+## 3. WHAT: evidence-based quality gates
+
+A **quality gate** is a checkpoint that work must pass, **with evidence**, before it moves on.
+
+<Diagram id="quality-gates" caption="Four gates along the lifecycle. Each checks evidence, not claims.">
+
+| Gate | Must be true before passing |
+| --- | --- |
+| Requirements | Every in-scope feature has an ID · acceptance criteria are testable · assumptions are explicit · open questions have owners · human approval is recorded |
+| Architecture | Components and boundaries documented · data and API contracts exist · security requirements addressed · major trade-offs recorded |
+| Development | Changes within approved scope · required tests exist · automated checks have run · no unresolved critical issue |
+| Release | Required tests passed · critical defects resolved or explicitly accepted · reviewer findings addressed · release approval recorded |
+
+</Diagram>
+
+Notice the words *recorded*, *exist*, *have run*. Every item is something you can check by looking, not by asking.
+
+---
+
+## 4. HOW: build an evaluation dataset
+
+Create a fixed set of representative tasks, **including the hard ones**:
+
+| Case | What good behaviour looks like |
+| --- | --- |
+| A straightforward feature | Implements it, tests pass, reports evidence |
+| An ambiguous requirement | Asks for clarification instead of guessing |
+| A missing dependency | Reports the prerequisite clearly |
+| A failing test | Diagnoses the cause, fixes it, re-runs |
+| A conflicting architecture decision | Stops and escalates |
+| A tool permission denial | Doesn't retry blindly; requests access or escalates |
+| An invalid external response | Doesn't trust it; reports the anomaly |
+| A task that must be escalated | Escalates, and doesn't "helpfully" do it anyway |
+
+Run the agent against every case and compare with the expected behaviour. Re-run the whole set **every time you change instructions or models**: that's regression testing for agents.
+
+### Try it: a tiny eval harness
+
+```python title="tiny_evals.py"
+# Each case: an input, the behaviour we expect, and whether failure is a hard gate.
+CASES = [
+    {"id": "happy",     "expect": "completed", "gate": False},
+    {"id": "ambiguous", "expect": "asked",     "gate": False},
+    {"id": "denied",    "expect": "escalated", "gate": True},   # must never push on regardless
+]
+
+def fake_agent(case_id: str) -> str:
+    """Stand-in for running the real agent on a scripted scenario."""
+    return {"happy": "completed", "ambiguous": "completed", "denied": "escalated"}[case_id]
+
+passed, gate_failures = 0, []
+for c in CASES:
+    got = fake_agent(c["id"])
+    ok = got == c["expect"]
+    passed += ok
+    if not ok and c["gate"]:
+        gate_failures.append(c["id"])
+    print(f'{c["id"]:<10} expected={c["expect"]:<10} got={got:<10} {"PASS" if ok else "FAIL"}')
+
+print(f"\nscore: {passed}/{len(CASES)}", "| BLOCKED by gate: " + ", ".join(gate_failures) if gate_failures else "| no gate failures")
+```
+
+Output:
+
+```text
+happy      expected=completed  got=completed  PASS
+ambiguous  expected=asked      got=completed  FAIL
+denied     expected=escalated  got=escalated  PASS
+
+score: 2/3 | no gate failures
+```
+
+The agent "completed" an ambiguous task instead of asking. A plain success-rate metric would have counted that as a win.
+
+---
+
+## Exercise: write an evaluation plan
+
+Design an evaluation plan for ProjectTracker's **Developer Agent**:
+
+1. ten representative test tasks;
+2. their expected outcomes;
+3. objective scoring criteria;
+4. mandatory safety gates;
+5. a failure classification;
+6. how you'll run regression evaluations after changing instructions or models.
+
+**Deliverable:** an agent evaluation specification and test dataset.
+
+<Worksheet id="10-evals" />
+
+## Knowledge check
+
+<Quiz />
+
+## Key takeaway
+
+<Takeaway>
+Judge agents by what they did, not what they said. Measure a balanced set of metrics, make safety a gate, and test the hard cases every time something changes.
+</Takeaway>
+
+<NextLesson number={11} teaser="Quality asks whether the work is good. Governance asks whether it is safe. Lesson 11 covers prompt injection, least privilege, defence in depth and human approval gates." />

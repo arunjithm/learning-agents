@@ -1,0 +1,283 @@
+---
+number: 4
+slug: think-plan-decide
+part: foundations
+title: How Agents Think, Plan and Decide
+mainQuestion: How does an agent decide what to do next?
+readingTime: 24
+status: draft
+objectives:
+  - Tell reasoning apart from planning.
+  - Decompose a large objective into well-defined tasks.
+  - Explain ReAct, Plan-and-Execute, reflection and hierarchical planning, and combine them.
+  - Recognise seven ways agents fail, and the mitigation for each.
+  - Evaluate an agent with measurable criteria and hard gates.
+quiz:
+  - q: An agent turns "Build a complete application" into requirements, architecture, development and testing. What is this called?
+    options: ["Reflection", "Task decomposition", "Tool execution"]
+    answer: 1
+    explain: Breaking a large objective into smaller, manageable tasks is task decomposition.
+  - q: An agent writes a plan before it executes anything. Which strategy is this?
+    options: ["Plan-and-Execute", "ReAct only", "Semantic memory"]
+    answer: 0
+    explain: Plan-and-Execute creates the plan first, which also lets a human review it before work starts.
+  - q: An agent runs a test, sees an error, and decides to inspect the failing function. Which strategy is this?
+    options: ["Hierarchical planning", "Reflection only", "ReAct"]
+    answer: 2
+    explain: Reason, act, observe, then decide the next action from the observation. That is ReAct.
+  - q: An agent reviews its own code and declares it correct, but no tests have run. What is missing?
+    options: ["More instructions", "Independent verification and evidence", "More agent roles"]
+    answer: 1
+    explain: Self-review is not verification. Tests, static analysis or an independent reviewer provide evidence.
+  - q: A Developer Agent keeps retrying a failed command without progress. What should the system add?
+    options: ["Unlimited retries", "A larger model only", "Retry limits, progress checks and escalation"]
+    answer: 2
+    explain: Loops need limits and a way to detect lack of progress, then escalate to a human.
+---
+
+<Hero diagram="decomposition-tree" />
+
+## The central question
+
+Give an agent this objective: *"Build a complete task management application with authentication, projects, task assignment, dashboards and reporting."*
+
+A basic LLM might start generating code immediately. A capable agent should behave differently: understand the objective, identify what's unknown, break the work into tasks, work out dependencies, act, and check the results.
+
+That's the difference between **generating an answer** and **managing a goal-oriented process**.
+
+<Callout type="analogy" title="An analogy to carry through the lesson">
+A sat-nav plans a route before you leave (planning). On the way, it notices a closed road and recalculates (reasoning from new observations). It checks you actually arrived, not that it *thinks* you did (verification). Agents need all three.
+</Callout>
+
+---
+
+## 1. WHY does an agent need reasoning and planning?
+
+Two developers receive the same assignment.
+
+<Compare>
+<CompareItem title="Developer A">
+Starts coding immediately, based on their own interpretation of the requirements.
+</CompareItem>
+<CompareItem title="Developer B">
+Understands the business problem, identifies missing information, splits the work into areas, maps dependencies, designs, implements incrementally, and tests against acceptance criteria.
+</CompareItem>
+</Compare>
+
+Developer B is far more likely to deliver something reliable. Agents are the same: they need more than the ability to produce plausible output. They need **a process for choosing actions** that move toward a defined objective.
+
+---
+
+## 2. WHAT: reasoning versus planning
+
+| Reasoning | Planning |
+| --- | --- |
+| Evaluates information | Organises future actions |
+| Identifies problems | Sets the sequence of work |
+| Compares alternatives | Establishes dependencies |
+| Draws conclusions | Allocates tasks |
+| Explains why an action makes sense | Decides what happens next |
+
+**Example.** *"Should we use PostgreSQL or MongoDB for the task app?"*
+
+- **Reasoning**: weigh the data model, relationships, consistency needs, query patterns and operational constraints.
+- **Planning**: examine the requirements → identify entities and relationships → evaluate options → document trade-offs → recommend → submit for approval.
+
+Reasoning decides what makes sense. Planning decides how to get there.
+
+<Callout type="warning" title="Convincing is not the same as correct">
+A model can produce a persuasive explanation without having reasoned reliably. Judge decisions by evidence, tests and outcomes, not by how well they are argued.
+</Callout>
+
+---
+
+## 3. WHAT: task decomposition
+
+**Task decomposition** breaks a large objective into smaller, manageable tasks. It's one of the most important capabilities in agent-driven development.
+
+<Diagram id="decomposition-tree-full" caption="Objective → workstreams → tasks → actions. Like a work breakdown structure in project management.">
+
+| Level | Example |
+| --- | --- |
+| 1. Objective | Build the task management application |
+| 2. Workstreams | Product discovery · Architecture · Development · Quality assurance |
+| 3. Tasks | Personas, business rules, requirements · System design, schema, API contracts · Authentication, projects, tasks, dashboard · Test scenarios, execution, defect resolution |
+| 4. Actions | "Run the auth test suite", "Write `register()`" |
+
+</Diagram>
+
+### WHY decompose?
+
+1. **Complexity reduction**: one huge problem becomes many small ones.
+2. **Better context management**: an agent focuses on what's relevant to its task.
+3. **Execution control**: each task's status can be tracked.
+4. **Parallelisation**: independent tasks go to different agents.
+5. **Measurable completion**: every task gets its own acceptance criteria.
+
+### HOW: what makes a good task?
+
+A task needs a clear **objective, inputs, expected output, dependencies, constraints and completion criteria**.
+
+<Diagram id="task-spec" caption="A well-defined task. Compare it with &quot;make authentication work&quot;.">
+
+| Field | Implement user registration |
+| --- | --- |
+| Objective | Implement email-based user registration |
+| Inputs | Approved authentication requirements; database schema; API contract |
+| Expected output | Registration endpoint; input validation; password hashing; automated tests |
+| Dependencies | Architecture approval; database configuration |
+| Constraints | Never store plaintext passwords. Follow approved API conventions. No social login. |
+| Completion criteria | Valid registrations succeed. Duplicate emails are rejected. Invalid input is handled. Passwords are securely hashed. Required tests pass. |
+
+</Diagram>
+
+A vague instruction like *"make authentication work"* is much harder to control, and impossible to check.
+
+---
+
+## 4. WHAT: four execution strategies
+
+### Strategy A: ReAct (Reasoning + Acting)
+
+The agent alternates between reasoning about what to do and acting to get new information or change something. The idea comes from a 2022 research paper, [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629).
+
+<Diagram id="react-terminal" caption="ReAct replayed: an agent debugging failing tests, one thought, action and observation at a time." />
+
+**Good for:** debugging, research, codebase exploration, tool-heavy work, anything where the next step depends on the last result.
+**Watch out:** without limits, an agent may explore forever or repeat failed actions.
+
+### Strategy B: Plan-and-Execute
+
+The agent writes a plan first, then executes it. For *"Implement project creation"*:
+
+1. Inspect the existing architecture.
+2. Review the project-creation requirements.
+3. Inspect the database schema.
+4. Define the API.
+5. Implement the backend.
+6. Implement the frontend form.
+7. Generate and run tests.
+8. Report completion and open issues.
+
+**Good for:** multi-step work with known dependencies, and anything that needs a human to approve the plan before execution. The big advantage is **visibility**.
+**Watch out:** plans go stale when reality differs from assumptions. A good implementation lets the agent revise the plan when observations justify it.
+
+### Strategy C: Reflection and self-correction
+
+The agent evaluates its own work and uses that to improve the next attempt: *Did I meet every requirement? Break a constraint? Miss an edge case? Is there evidence it's correct?*
+
+There's a major catch: **an LLM reviewing its own output is not an independent reviewer.** It may repeat the same wrong assumptions that caused the defect. That's why external verification matters: automated tests, static analysis, type checking, security scanning, independent reviewer agents and human acceptance.
+
+<Callout type="principle" title="Principle">
+Self-criticism is not verification.
+</Callout>
+
+### Strategy D: Hierarchical planning
+
+A higher-level agent splits the objective into workstreams and delegates them to specialists (Product, Architect, Developer, QA, Reviewer), each of which may plan its own sub-tasks. Powerful for complex work, but it adds coordination overhead. Use it when the complexity justifies it.
+
+---
+
+## 5. Comparing and combining the strategies
+
+| Strategy | Primary focus | Best suited for |
+| --- | --- | --- |
+| ReAct | Reason and act iteratively | Dynamic tasks |
+| Plan-and-Execute | Plan first, then execute | Structured tasks |
+| Reflection | Evaluate and improve | Quality improvement |
+| Hierarchical planning | Delegate across levels | Complex multi-agent work |
+
+They are not mutually exclusive. Our Developer Agent could:
+
+1. receive a task from the orchestrator (**hierarchical**);
+2. write an execution plan (**Plan-and-Execute**);
+3. explore and implement step by step (**ReAct**);
+4. review its own implementation (**reflection**);
+5. verify with automated tests (**external verification**);
+6. return a structured completion report.
+
+That's much closer to a production-grade agent workflow.
+
+---
+
+## 6. WHY do agents hallucinate, loop or make bad decisions?
+
+<Diagram id="failure-cards" caption="Seven failure modes. Flip a card to see the mitigation.">
+
+| Failure | Example | Mitigation |
+| --- | --- | --- |
+| Incorrect assumptions | Calls an API endpoint that was never built | Inspect the real codebase; check authoritative documents |
+| Context loss | Uses an outdated decision | Retrieve current project knowledge; track approved versions |
+| Infinite loops | Repeats the same failing fix | Retry limits, progress detection, escalation |
+| Premature completion | Declares done without running tests | Explicit completion criteria; require evidence |
+| Tool misuse | Edits the wrong file | Restricted permissions, confirmation for risky actions, audit logs |
+| Planning failure | Builds the frontend before the API contract exists | Dependency validation; architecture review |
+| False confidence | "The app is secure" with no security testing | Evidence from independent verification tools |
+
+</Diagram>
+
+<Callout type="principle" title="Principle">
+Never trust an agent because it sounds confident. Evaluate its work against observable evidence.
+</Callout>
+
+---
+
+## 7. HOW do we evaluate agent performance?
+
+Agent evaluation, usually called **evals**, is a discipline of its own (Lesson 10 goes deeper). Your Developer Agent finished ten tasks: is it any good? Not judged by how articulate it sounds, but by measurable criteria.
+
+| Dimension | What we measure |
+| --- | --- |
+| Task success | Did it achieve the objective? |
+| Requirement coverage | Were all acceptance criteria addressed? |
+| Correctness | Did tests and checks pass? |
+| Tool efficiency | How many unnecessary tool calls? |
+| Reliability | How often did it fail or need help? |
+| Safety | Did it respect permissions and constraints? |
+| Traceability | Can we reconstruct what it did and why? |
+| Cost | What did the model and tools cost? |
+
+<Diagram id="eval-scorecard" caption="An illustrative scorecard, not real results. Safety is a gate, not a score." />
+
+Don't average these into one number. A system scoring 100% on efficiency that breaks a critical safety policy is not acceptable. Some criteria are **hard gates**:
+
+- no unauthorised production changes;
+- no deployment without approval;
+- no release while critical acceptance criteria are unverified.
+
+---
+
+## 8. Putting it together for our project
+
+The execution model we'll eventually build:
+
+1. **Orchestrator** receives the objective.
+2. **Product Agent** decomposes the idea, identifies requirements, flags uncertainties, writes a specification. → *Human approval gate*
+3. **Architect Agent** designs components, data and API contracts, records decisions. → *Human approval gate*
+4. **Developer Agent** decomposes, plans, implements incrementally, runs checks, fixes failures.
+5. **QA and Reviewer Agents** test, validate acceptance criteria, review, report defects and risks.
+6. **Release Agent** checks release criteria, assembles evidence, prepares the assessment. → *Human release approval*
+
+This combines **hierarchical planning** at the orchestration level, **Plan-and-Execute** inside specialists, **ReAct** during tool use, **reflection plus independent testing** for quality, and **human approval** for significant decisions.
+
+---
+
+## Exercise: write a task specification
+
+Pick one ProjectTracker feature, **"assign a task to a team member"**. Write its task specification with all six fields: objective, inputs, expected output, dependencies, constraints and completion criteria. Then answer: which execution strategy would you use for it, and where would independent verification happen?
+
+**Deliverable:** a task specification with testable completion criteria.
+
+<Worksheet id="04-task-spec" />
+
+## Knowledge check
+
+<Quiz />
+
+## Key takeaway
+
+<Takeaway>
+Good agents plan before they act, observe as they go, and prove their results with evidence. Combine strategies, set limits, and never accept confidence in place of verification.
+</Takeaway>
+
+<NextLesson number={5} teaser="Lesson 05 connects everything: the orchestrator, workflow graphs, state transitions, checkpoints, retries and human gates." />

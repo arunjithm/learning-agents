@@ -1,0 +1,164 @@
+---
+number: 9
+slug: agents-across-the-sdlc
+part: se-agents
+title: Applying Agents to the Software Lifecycle
+mainQuestion: How should software work be divided among agents?
+readingTime: 18
+status: draft
+objectives:
+  - Map product and engineering activities to specialised agents.
+  - Define each agent's purpose, responsibilities and hard limits.
+  - Allocate decisions with a RACI matrix, keeping humans accountable.
+  - Trace a requirement through design, code, tests and evidence.
+  - Lay out a ten-step lifecycle with human decision points.
+quiz:
+  - q: 'What should a Product Agent do when a business question has no answer yet?'
+    options: ["Invent a sensible answer", "Record it as an open question with an owner", "Ask the Developer Agent"]
+    answer: 1
+    explain: 'The Product Agent must not invent answers to unresolved business questions. It records them for a human to decide.'
+  - q: 'QA reports "login: not tested". How is that different from "login: failed"?'
+    options: ["They mean the same", "Untested means no evidence either way; failed means evidence of a defect", "Untested is better than failed"]
+    answer: 1
+    explain: 'A QA Agent must distinguish an untested feature from a failed one. Both block release, for different reasons.'
+  - q: 'In a RACI matrix, who should be "Accountable" for release approval?'
+    options: ["The Release Agent", "The human", "The Developer Agent"]
+    answer: 1
+    explain: 'Agents can be responsible for preparing work, but the human stays accountable for consequential release decisions.'
+  - q: 'Why trace requirement → design → code → test → result → review evidence?'
+    options: ["To produce more documents", "So no code ships without a clear link to the business need, and every need is verified", "Because agents need long contexts"]
+    answer: 1
+    explain: 'Traceability catches code nobody asked for and requirements nobody tested.'
+  - q: 'When can Product and Business Analysis responsibilities be one agent?'
+    options: ["Never", "On a small project without detailed process analysis", "Only if they use different models"]
+    answer: 1
+    explain: 'Split roles when the work demands it. For a small project, combining them is simpler.'
+---
+
+<Hero diagram="sdlc-swimlane" />
+
+## The central question
+
+Software development is not one activity. It is discovery, analysis, design, implementation, verification and release, and **each has different success criteria**.
+
+- A **Product Agent** optimises for understanding the problem and for requirement quality.
+- A **Developer Agent** optimises for correct implementation against approved specifications.
+- A **QA Agent** optimises for *challenging* the implementation through systematic verification.
+
+Specialising by lifecycle responsibility gives the system clear responsibilities, and makes each agent's performance much easier to evaluate.
+
+<Callout type="analogy" title="An analogy to carry through the lesson">
+A film crew: the screenwriter, director, cinematographer, editor and producer all serve one film, but each owns a distinct decision and is judged on different things. Nobody expects the editor to rewrite the script mid-cut, and the producer signs off the final release.
+</Callout>
+
+---
+
+## 1. WHAT: the seven roles
+
+<Diagram id="role-cards" caption="Seven lifecycle roles. Each has a purpose, a set of responsibilities and a hard limit.">
+
+| Agent | Purpose | Key responsibilities | Hard limit |
+| --- | --- | --- | --- |
+| Product | Turn an idea into an evidence-based product specification | Problem, users, scope and exclusions, requirements, business rules, acceptance criteria, open questions | Must not invent answers to unresolved business questions |
+| Business Analysis (optional) | Detailed business-process analysis | Process models, business rules, data requirements, use cases, exception scenarios, traceability | Combine with Product on small projects |
+| Architect | Translate approved requirements into a technical solution | Boundaries, components, technology evaluation, data model, API contracts, security, ADRs | Must document trade-offs and unresolved risks |
+| Developer | Implement approved specifications | Inspect code, decompose tasks, implement, follow conventions, write tests, run checks, report limits | Must not silently change requirements or architecture |
+| QA | Verify the implementation meets requirements | Test design, positive, negative, boundary and regression tests, defect reports, evidence | Must distinguish untested from failed |
+| Reviewer | Independently assess quality | Requirement coverage, code review, architecture compliance, security, evidence assessment, risks | Must not just accept the developer's completion claim |
+| Release | Assess release readiness | Approvals, test evidence, known defects, release notes, rollback plan, recommendation | Production deployment needs explicit authorisation |
+
+</Diagram>
+
+<Callout type="insight" title="Read the last column first">
+The "hard limit" column is what makes these agents trustworthy. Most of an agent's value comes from what it does; most of its safety comes from what it refuses to do.
+</Callout>
+
+---
+
+## 2. WHAT: who decides what? A RACI matrix
+
+A **RACI** matrix says, for each activity, who is **R**esponsible (does the work), **A**ccountable (owns the decision), **C**onsulted and **I**nformed.
+
+<Diagram id="raci" caption="An illustrative allocation. Click a row to highlight who owns it.">
+
+| Activity | Product | Architect | Developer | QA | Reviewer | Human |
+| --- | --- | --- | --- | --- | --- | --- |
+| Product scope | R | C | I | I | C | A |
+| Requirements | R | C | I | C | C | A |
+| Architecture | C | R | C | C | C | A |
+| Implementation | I | C | R | C | C | I |
+| Test execution | I | C | C | R | C | I |
+| Independent review | I | C | C | C | R | A |
+| Release approval | C | C | I | C | C | A |
+
+</Diagram>
+
+The human remains **accountable** for consequential product and release decisions. Agents can be responsible for doing the work; they are not accountable for its consequences.
+
+---
+
+## 3. WHAT: traceability
+
+Every important requirement should be traceable through the whole lifecycle:
+
+<Diagram id="trace-chain" caption="One requirement, traced from need to evidence.">
+
+| Link | ProjectTracker example |
+| --- | --- |
+| Requirement | REQ-AUTH-03: duplicate email addresses are rejected |
+| Design decision | ADR-007: unique index on `users.email` |
+| Implementation | `src/auth/register.py`, commit `a1b2c3d` |
+| Test case | `test_duplicate_email_rejected` |
+| Test result | Passed, run #142 |
+| Review evidence | Review report RV-019, item 4 |
+
+</Diagram>
+
+Traceability prevents a common failure: code delivered without any clear link to the business requirement it was supposed to meet. Running it backwards is just as useful. Pick any line of code or test and ask *"which requirement is this for?"*. If there's no answer, someone built something nobody asked for.
+
+---
+
+## 4. HOW: the lifecycle workflow
+
+1. Discovery
+2. Requirements review and **approval**
+3. Architecture and design **review**
+4. Development planning
+5. Incremental implementation
+6. Automated testing
+7. Independent review
+8. Defect resolution
+9. Release readiness assessment
+10. **Human release approval**
+
+<Callout type="misconception" title="Common misconception">
+"Automating the lifecycle means removing the humans." It means moving people to where their judgement matters most: scope, trade-offs, risk acceptance and release. Agents take on the repetitive work between those decisions.
+</Callout>
+
+---
+
+## Exercise: build your responsibility matrix
+
+For ProjectTracker, define:
+
+- the agent roles you actually need (combine where it's simpler);
+- each role's responsibilities and outputs;
+- the decision owner for each activity;
+- the human approval points;
+- how artefacts are traced from requirement to evidence.
+
+**Deliverable:** an agent responsibility matrix and a lifecycle workflow.
+
+<Worksheet id="09-raci" />
+
+## Knowledge check
+
+<Quiz />
+
+## Key takeaway
+
+<Takeaway>
+Give each lifecycle agent one purpose, clear outputs and a hard limit. Keep humans accountable for the decisions that matter, and trace every requirement to evidence.
+</Takeaway>
+
+<NextLesson number={10} teaser="How do we know any of this is actually working? Lesson 10 builds quality gates and evaluations that measure behaviour, not prose." />

@@ -1,0 +1,221 @@
+---
+number: 14
+slug: build-lab-and-capstone
+part: governance-build
+title: Build Laboratory and Capstone
+mainQuestion: How do you turn everything in this course into a system that actually works?
+readingTime: 18
+status: draft
+objectives:
+  - Convert the course concepts into an operational system.
+  - Build incrementally instead of attempting a large autonomous system at once.
+  - Validate each architectural layer before adding the next.
+  - Evaluate the system through repeatable tests.
+  - Demonstrate a complete, controlled development workflow.
+quiz:
+  - q: Why build the system in stages?
+    options: ["It looks better in a demo", "When everything is added at once, failures are hard to diagnose", "Frameworks require it"]
+    answer: 1
+    explain: Adding one capability at a time means a new failure almost always comes from the newest layer.
+  - q: Which of these is an explicit exclusion for the first version?
+    options: ["Human approval gates", "Unrestricted shell access", "Automated tests"]
+    answer: 1
+    explain: Unrestricted shell access, production deployment and unbounded autonomy are deliberately out of scope.
+  - q: What should you validate in Stage 3 (workflow state)?
+    options: ["That the agent writes good prose", "That work resumes after an interruption without losing its position", "That the model is the largest available"]
+    answer: 1
+    explain: State is only useful if an interrupted workflow can pick up exactly where it stopped.
+  - q: When should you connect the specialised agents into one workflow?
+    options: ["Immediately", "After validating each role independently", "Never; they should stay separate"]
+    answer: 1
+    explain: Validate each agent against its own contract first, so workflow failures aren't confused with role failures.
+  - q: A completion report says "all tests pass". What makes it acceptable under the capstone criteria?
+    options: ["It's written confidently", "It cites observable evidence, such as the actual test run output", "The Developer Agent wrote it"]
+    answer: 1
+    explain: Completion reports must cite evidence that was actually produced, such as test output and review findings.
+---
+
+<Hero diagram="capstone-hero" />
+
+## The central question
+
+You've designed the agents, the workflow, the knowledge, the tools, the gates and the routing. Now you build it, and the way you build it matters as much as what you build.
+
+<Callout type="analogy" title="An analogy to carry through the lesson">
+Electricians don't wire a whole house and then flip the main breaker to see what happens. They wire one circuit, test it, label it, and move on. When something trips, they know which circuit to look at. Build your agent system the same way.
+</Callout>
+
+---
+
+## 1. WHY: build incrementally
+
+Building six agents, a workflow engine, a memory system and several integrations at the same time makes failures almost impossible to diagnose. Is the bad output caused by the prompt, the retrieval, the handoff, the model, or the tool?
+
+Introduce capabilities one at a time, and validate each layer before adding the next.
+
+<Callout type="misconception" title="Common misconception">
+"A proper multi-agent system on day one will save time later." In practice the big-bang build spends that time debugging interactions you can't see. A single agent that works reliably is worth more than six that sometimes work.
+</Callout>
+
+---
+
+## 2. WHAT: the capstone scope
+
+Build a **personal agent-driven software development system** that can take a software idea through a controlled lifecycle.
+
+### Minimum viable scope
+
+<Diagram id="capstone-flow" caption="The minimum viable workflow, with two human approval gates.">
+
+1. Submit a project objective.
+2. Run a Product Agent.
+3. Produce a structured requirements document.
+4. **Pause for human approval.**
+5. Run an Architect Agent.
+6. Produce architecture artefacts.
+7. **Pause for approval.**
+8. Create development tasks.
+9. Run a Developer Agent in a controlled workspace.
+10. Execute automated tests.
+11. Run an independent review.
+12. Produce a final, evidence-based report.
+
+</Diagram>
+
+### Explicit exclusions for the first version
+
+| Out of scope | Why it waits |
+| --- | --- |
+| Unrestricted production deployment | Irreversible, high-impact action (Lesson 11) |
+| Unsupervised external communications | Messages can't be unsent |
+| Unrestricted shell access | Least privilege; scope commands instead (Lesson 8) |
+| Automatic changes to production databases | Irreversible, and needs its own gate |
+| Unlimited agent-to-agent conversations | Unbounded cost and drift (Lesson 6) |
+| Unbounded autonomous execution | Every loop needs a stopping condition (Lesson 4) |
+
+<Callout type="principle" title="Principle">
+Writing down what you *won't* build is part of the design. Exclusions are what make the first version safe enough to run.
+</Callout>
+
+---
+
+## 3. HOW: seven implementation stages
+
+<Diagram id="build-stages" caption="Each stage adds one capability and ends with a validation step.">
+
+| Stage | Add | Validate |
+| --- | --- | --- |
+| 1. Single-agent foundation | One agent that receives a task, follows instructions, reads files, produces structured output, reports errors | Tool execution and output quality |
+| 2. Persistent knowledge | Artefact storage, versioned requirements, ADRs, retrieval, source references | The agent uses the *approved* information |
+| 3. Workflow state | Workflow IDs, task status, transitions, checkpoints, resumption | Work resumes without losing its position |
+| 4. Specialised agents | Product, Architect, Developer, QA, Reviewer | Each role independently, before connecting them |
+| 5. Orchestration | Sequential and conditional routing, justified parallelism, handoffs, retry limits, approval gates | Success *and* failure paths |
+| 6. Evaluation and observability | Execution logs, tool-call records, model usage and cost, success metrics, eval datasets, failure classification | Repeatability and traceability |
+| 7. End-to-end demonstration | One real feature through the whole workflow | The eight outputs below |
+
+</Diagram>
+
+### What "validate" means in practice
+
+Each stage should end with a test you can run again. A few examples:
+
+```python
+# Stage 1: structured output and error reporting
+result = agent.run(task="Summarise requirements.md")
+assert set(result) >= {"status", "summary", "sources"}
+assert agent.run(task="Read missing.md")["status"] == "error"
+
+# Stage 3: resume after interruption
+wf = Workflow.start(objective="Add CSV export")
+wf.advance()                      # Product Agent finishes
+wf_id = wf.id; del wf             # simulate a crash
+wf = Workflow.load(wf_id)
+assert wf.state == "awaiting_requirements_approval"
+
+# Stage 5: failure path
+wf = run_with_failing_tests(max_retries=2)
+assert wf.state == "escalated_to_human"
+assert wf.retry_count == 2
+```
+
+These are sketches: the names will match whatever you built in Lesson 13. The point is that every stage has a check that a script, not a person, can rerun.
+
+<Callout type="hint" title="Reuse the course's code">
+The small Python examples from earlier lessons (the mini agent loop, the toy orchestrator, the tiny eval runner, the policy gate and the router) are deliberately shaped like Stages 1, 5, 6, governance and routing. They make good starting points.
+</Callout>
+
+### Stage 7: what the demonstration should produce
+
+1. Approved requirements.
+2. Approved architecture.
+3. A development task plan.
+4. Source-code changes.
+5. Automated test results.
+6. Independent review findings.
+7. A release-readiness assessment.
+8. An audit trail.
+
+---
+
+## 4. Capstone acceptance criteria
+
+The system is ready for demonstration when every box is ticked:
+
+<Diagram id="acceptance-checklist" caption="Twelve acceptance criteria. Each maps back to a lesson.">
+
+| Criterion | Lesson |
+| --- | --- |
+| Every agent has a defined role and output contract | 3, 6 |
+| The orchestrator controls task sequencing | 5 |
+| Workflow state persists | 5 |
+| Agents use versioned project knowledge | 7 |
+| Tools enforce scoped permissions | 8 |
+| Human approvals are recorded | 11 |
+| Failures are routed correctly | 5, 10 |
+| Tests are actually executed | 10 |
+| Completion reports cite observable evidence | 9, 10 |
+| The system can resume an interrupted workflow | 5 |
+| Execution cost and latency can be inspected | 10, 12 |
+| Critical actions cannot bypass governance controls | 11 |
+
+</Diagram>
+
+<Callout type="warning" title="The easiest criterion to fake">
+"Tests are actually executed" sounds obvious. It's also the one an agent is most likely to claim without doing. Check the run log, not the agent's summary.
+</Callout>
+
+---
+
+## 5. Final capstone exercise
+
+Choose one meaningful feature from your actual project idea. For ProjectTracker, a good candidate is "export a project's tasks to CSV": small enough to finish, big enough to touch every agent.
+
+Run it through the complete system and record:
+
+- what each agent received;
+- what each agent produced;
+- which tools were invoked;
+- which decisions were made;
+- where human intervention happened;
+- which tests passed or failed;
+- what the reviewer found;
+- what the run cost;
+- what should be improved.
+
+**Final deliverable:** a working agent-driven development workflow, architecture documentation, an evaluation report and a lessons-learned document.
+
+<Worksheet id="14-capstone" />
+
+## Knowledge check
+
+<Quiz />
+
+## Key takeaway
+
+<Takeaway>
+Build one validated layer at a time, keep the risky capabilities out of version one, and let evidence (not the agents' own reports) decide when the system is ready.
+</Takeaway>
+
+## Where to go next
+
+Head to the [principles](/principles) page for the fifteen design principles that run through the whole course, and to [your progress](/progress) to see your deliverables in one place.

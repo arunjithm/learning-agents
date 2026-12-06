@@ -1,0 +1,260 @@
+---
+number: 2
+slug: single-vs-multi-agent
+part: foundations
+title: Single-Agent vs Multi-Agent Architecture
+mainQuestion: Should one agent handle the whole software lifecycle, or should specialists work together?
+readingTime: 20
+status: draft
+objectives:
+  - Explain why one agent doing every job leads to bias and overload.
+  - Tell apart multi-model, multi-agent and orchestration.
+  - Recognise sequential, parallel and conditional execution.
+  - Distinguish delegation, collaboration and orchestration.
+  - Explain why shared project knowledge prevents context drift.
+  - Decide when a single agent is enough and when multi-agent is worth it.
+quiz:
+  - q: You use GPT for requirements, Claude for coding and Gemini for review, copying outputs between them by hand. What is this?
+    options: ["Multi-agent architecture", "A multi-model workflow", "Orchestration"]
+    answer: 1
+    explain: Different models are used, but there are no independently managed agents and no orchestrator. You are the orchestrator.
+  - q: The Product Agent finishes the requirements; the Architect Agent then designs from them. Which pattern is this?
+    options: ["Parallel", "Conditional", "Sequential"]
+    answer: 2
+    explain: The architect depends on the product agent's output, so the work is sequential.
+  - q: After architecture approval, four agents analyse the database, API, UI and security at once. Which pattern is this?
+    options: ["Parallel", "Sequential", "Single-agent"]
+    answer: 0
+    explain: The tasks are independent, so they can run at the same time.
+  - q: The Developer Agent says every acceptance criterion is met. Who should verify that?
+    options: ["The same developer agent", "A QA or reviewer agent, using evidence", "The orchestrator, without testing"]
+    answer: 1
+    explain: Independent validation reduces self-review bias, and it needs evidence, not just the developer's claim.
+  - q: Three agents all use the same underlying model. How many agents are there?
+    options: ["One, because there is one model", "Three, if each has its own role, instructions and execution", "It depends on the model's size"]
+    answer: 1
+    explain: The number of models does not determine the number of agents. Separate roles, instructions and control make separate agents.
+---
+
+<Hero diagram="single-vs-multi" />
+
+## The central question
+
+In Lesson 01 we saw that an agent is more than an LLM: it combines a model, instructions, tools, memory, state and a control loop to pursue an objective.
+
+Now a bigger design question: **should one agent handle the whole software lifecycle, or should several specialised agents work together?**
+
+This isn't really about *how many* agents to build. It's about how to distribute **intelligence, responsibility, decision-making and accountability**.
+
+<Callout type="analogy" title="An analogy to carry through the lesson">
+A one-person startup founder can design, build, test and sell a product, and for a small product that's the fastest way. But nobody would let the founder audit their own accounts. As the company grows, it splits roles: not because the founder is incapable, but because some jobs need a different perspective, and some need to check the others.
+</Callout>
+
+---
+
+## 1. WHY do we need multiple agents?
+
+Imagine giving one agent this objective:
+
+> "Take my application idea, understand the business requirements, prepare the BRD, design the architecture, write the code, generate test cases, execute tests, review the implementation and provide final sign-off."
+
+It sounds ideal: one agent, one objective, complete execution. But look at the responsibilities hidden inside it:
+
+<Diagram id="hidden-roles" caption="Seven jobs hidden inside one instruction.">
+
+| # | Responsibility | What it involves |
+| --- | --- | --- |
+| 1 | Product discovery | The problem, users, business value and constraints |
+| 2 | Business analysis | Requirements, business rules, acceptance criteria |
+| 3 | Solution architecture | System boundaries, components, data models, integrations |
+| 4 | Development | Implementation that follows architecture and coding standards |
+| 5 | Quality assurance | Test scenarios, test runs, investigating failures |
+| 6 | Independent review | Challenging assumptions, security, requirement coverage |
+| 7 | Release governance | Readiness, outstanding risks, approvals |
+
+</Diagram>
+
+The problem is not that an LLM can't do these tasks. It often does several quite well. The problem is that they need **different perspectives, different evaluation criteria, and sometimes conflicting incentives**:
+
+- A **developer** wants a working solution.
+- A **QA engineer** wants to find reasons it might fail.
+- A **product owner** wants it to solve the actual business problem.
+- A **reviewer** wants *evidence* that it is correct, not an assertion that it is complete.
+
+When one agent does all of these, it tends to favour its own earlier decisions. It wrote the code; of course the code looks right to it.
+
+<Callout type="principle" title="Separation of duties">
+The agent that produces an outcome should not be the only one responsible for validating it. This is the same idea as separation of duties in software engineering, security and financial controls.
+</Callout>
+
+---
+
+## 2. WHAT are the two architectures?
+
+### A. Single-agent architecture
+
+One agent receives the objective and handles every activity through its tools and control loop. It may switch instructions for different activities, but it remains **one agent managing the workflow**.
+
+| Advantages | Limitations |
+| --- | --- |
+| Simpler architecture | Too many responsibilities can overload its context |
+| Less coordination overhead | Earlier assumptions leak into later decisions |
+| Shared context without handoffs | Independent validation is hard |
+| Easier to debug and maintain | One reasoning failure affects the whole workflow |
+| Good for small, well-defined tasks | |
+
+### B. Multi-agent architecture
+
+Responsibilities are distributed among **specialised agents**, each with a defined role, objective, tools and expected output. An **orchestrator** coordinates them.
+
+<Diagram id="multi-agent-architecture" caption="The orchestrator manages the order, inputs and outputs. It does not do the specialised work itself." />
+
+Notice: the orchestrator is *not* doing the product analysis, writing code or testing. Its job is to make sure the right work happens **in the right order, with the right inputs and outputs**. That distinction is fundamental, and Lesson 05 is devoted to it.
+
+---
+
+## 3. WHAT: three concepts you must not confuse
+
+<Diagram id="three-concepts" caption="Multi-model, multi-agent and orchestration answer different questions.">
+
+| Concept | What it means | Example |
+| --- | --- | --- |
+| Multi-model | Using different AI models | GPT for planning, another model for coding |
+| Multi-agent | Using multiple specialised agents | Product agent, developer agent, QA agent |
+| Orchestration | Coordinating agents and their work | Assigning tasks, managing dependencies and approvals |
+
+</Diagram>
+
+Make it concrete:
+
+- You use **Model A** for requirements, **Model B** for architecture and **Model C** for code, and you copy outputs between them by hand. That is a **multi-model workflow**. You are the orchestrator.
+- You create a **Product Agent**, an **Architect Agent** and a **Developer Agent**, each with its own role, instructions, tools and responsibilities, and an orchestrator assigns tasks and manages handoffs. That is a **multi-agent system**, and the mechanism managing it is **orchestration**.
+
+<Callout type="misconception" title="Common misconception">
+"More models means more agents." Three agents can all run on exactly the same model. They are still separate agents if they have separate execution identities, instructions, responsibilities and control. The number of models does not determine the number of agents.
+</Callout>
+
+---
+
+## 4. HOW do agents work together?
+
+Having several agents is not enough; they need a way of working together. There are three basic execution patterns.
+
+<Diagram id="three-patterns" caption="Sequential, parallel and conditional execution." />
+
+**Sequential.** One agent finishes and passes its result to the next: Product → Architect → Developer → QA. Use it when tasks depend on each other. Development generally shouldn't start before requirements and architecture are clear enough.
+
+**Parallel.** Once the architecture is approved, independent tasks can run at once: database schema, API contracts, UI specification, security analysis. This reduces elapsed time, **but only when the tasks are genuinely independent**. Two agents editing the same file, or making conflicting architecture decisions, create more problems than they save.
+
+**Conditional.** The next step depends on the previous outcome:
+
+- tests pass → send for review;
+- tests fail → return defects to development;
+- the architecture violates a security requirement → return it to the architect;
+- a requirement is ambiguous → ask a human.
+
+This is the moment an agent workflow starts behaving like a software engineering *process* rather than a collection of AI conversations.
+
+---
+
+## 5. WHAT: delegation, collaboration and orchestration
+
+Three levels of coordination that people often blur:
+
+| Level | Meaning | Example |
+| --- | --- | --- |
+| Delegation | Assigning a task to another agent | The orchestrator asks the QA Agent to write test cases |
+| Collaboration | Agents exchange information to improve a shared outcome | Architect and Security agents discuss whether an authentication design meets the requirements |
+| Orchestration | Managing the whole workflow | Task assignment, dependencies, sequencing, retries, approvals, completion |
+
+A multi-agent system may use all three. But **don't let every agent talk freely to every other agent**. Unrestricted conversations create loops, contradictory decisions and runaway token costs. A good design defines:
+
+- who can communicate with whom;
+- what information can be exchanged;
+- which agent owns the final decision;
+- what happens when agents disagree;
+- when human approval is mandatory.
+
+<Callout type="analogy" title="Think of a hospital">
+A ward doesn't run on everyone talking to everyone. The consultant decides the treatment plan, nurses carry it out and record observations, the pharmacist independently checks every prescription, and certain procedures need the patient's signed consent. Clear lines of communication and authority are what make it safe.
+</Callout>
+
+---
+
+## 6. The hidden problem: context and shared state
+
+This is where many beginner multi-agent designs go wrong.
+
+<Diagram id="context-drift" caption="Context drift: every agent is working from a slightly different version of the truth." />
+
+Suppose the Product Agent produces a 40-page requirements document.
+
+- The Architect Agent receives only a summary and misses an important business rule.
+- The Developer Agent works from an outdated architecture.
+- The QA Agent tests against an older version of the requirements.
+
+You now have six agents, but the system produces an **inconsistent** application. More agents did not improve quality. The missing ingredient is **shared, controlled project knowledge**.
+
+| Concept | Meaning | Example |
+| --- | --- | --- |
+| Agent memory | Information one agent keeps for future use | The Architect's preferred design principles |
+| Workflow state | Where the work currently stands | Architecture approved; development pending |
+| Shared project knowledge | Authoritative information all agents can access | Approved requirements, API contracts, decisions |
+
+These must not be treated as interchangeable. For our software system, we establish **authoritative artefacts**: product brief, requirements baseline, architecture decision records, API specifications, data model, test strategy, defect register and release checklist. Agents read and update these through controlled workflows, instead of relying on conversation history. That is how we prevent context drift.
+
+---
+
+## 7. When should you use single-agent or multi-agent?
+
+Multi-agent architecture is not automatically better.
+
+| Situation | Recommended approach |
+| --- | --- |
+| Generate a simple function | Single agent |
+| Explain an existing codebase | Single agent |
+| Prepare a first requirements draft | Single agent |
+| Independently challenge requirements | Separate reviewer agent |
+| Design and implement a complex application | Multi-agent |
+| Parallelise independent engineering tasks | Multi-agent |
+| Test and independently review an implementation | Separate QA and reviewer roles |
+| Run a controlled release workflow | Orchestrated multi-agent system |
+
+<Callout type="principle" title="Start simple">
+Start with a single agent, understand its limits, and add specialised agents only where there is a demonstrable need. Don't build a complicated multi-agent architecture because it sounds sophisticated.
+</Callout>
+
+---
+
+## 8. The architecture we are working toward
+
+<Diagram id="target-architecture" caption="The conceptual architecture for the course project." />
+
+Agents do specialised work. The orchestrator manages the process. Shared project knowledge keeps everyone consistent. And **you**, the human Product Owner, keep authority over important product and release decisions.
+
+---
+
+## Exercise: decide the split
+
+For ProjectTracker, list the work needed to ship the first feature, **user sign-up**. For each piece of work, decide:
+
+1. single agent or separate agent?
+2. which other agent's output it depends on (sequential), or whether it can run in parallel;
+3. which outputs need independent verification, and by whom;
+4. which artefact in shared project knowledge it reads and writes.
+
+**Deliverable:** a one-page sketch of your single- vs multi-agent decision, with a reason for every separate agent.
+
+<Worksheet id="02-split" />
+
+## Knowledge check
+
+<Quiz />
+
+## Key takeaway
+
+<Takeaway>
+Split work between agents for independent perspectives and verification, not for its own sake. More agents without shared, authoritative knowledge just produce inconsistency faster.
+</Takeaway>
+
+<NextLesson number={3} teaser="How does an agent know what it is allowed to do, what it must deliver, and when its work is complete? Lesson 03 takes an agent apart: instructions, tools, memory, state and permissions." />

@@ -52,6 +52,7 @@ function Figure({ caption, children, wide = true }: { caption?: string; children
 // <Diagram id="..."> renders the registered visual, or its MDX content as a styled fallback.
 export function Diagram({ id, caption, children }: { id: string; caption?: string; children?: ReactNode; interactive?: boolean; animated?: boolean; loop?: boolean }) {
   const has = diagramIds.includes(id);
+  if (!has && !children) return null;
   return (
     <Figure caption={caption}>
       {has ? <DiagramView id={id} /> : <div className="prose-lesson diagram-fallback text-[0.98rem]">{children}</div>}

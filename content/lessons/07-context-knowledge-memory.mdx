@@ -1,0 +1,239 @@
+---
+number: 7
+slug: context-knowledge-memory
+part: knowledge-tools
+title: Context, Knowledge and Memory Architecture
+mainQuestion: How does every agent work from the right information?
+readingTime: 20
+status: draft
+objectives:
+  - Explain context windows and why "more context" is not automatically better.
+  - Distinguish seven kinds of information an agent system handles.
+  - Describe how Retrieval-Augmented Generation (RAG) works, step by step.
+  - Design an authoritative source of truth with versions and statuses.
+  - Lay out a project knowledge structure that agents can retrieve from.
+quiz:
+  - q: The Product Agent uses requirements v1.4, the Architect v1.2 and QA v1.1. Every agent's work is internally consistent. What kind of problem is this?
+    options: ["A model capability problem", "A context-governance problem", "A tool failure"]
+    answer: 1
+    explain: Each agent is fine; they are working from different versions of the truth. That is governed by context and knowledge architecture.
+  - q: Why not simply put every project document into every agent's context window?
+    options: ["It is always forbidden", "It raises cost and latency, adds noise and conflicting versions, and hides what matters", "Models cannot read more than one document"]
+    answer: 1
+    explain: The goal is the right information for the current task, not all information.
+  - q: In RAG, what does the "retrieval" step do?
+    options: ["Trains the model on your documents", "Finds the relevant pieces of external knowledge and supplies them as context", "Deletes outdated documents"]
+    answer: 1
+    explain: RAG retrieves relevant knowledge at question time and places it in the model's context. The model itself is not retrained.
+  - q: An agent finds a requirement marked "draft". What should it do?
+    options: ["Treat it as approved", "Treat it as a draft: don't build on it silently, flag it if it matters", "Delete it"]
+    answer: 1
+    explain: Agents must distinguish approved decisions from drafts and assumptions, and never silently promote a draft.
+  - q: Does every project need a vector database to do retrieval?
+    options: ["Yes, always", "No. Well-organised files with reliable search can be enough at first", "Only if the model is small"]
+    answer: 1
+    explain: Start simple. Add embeddings and vector search when plain search stops finding the right material.
+---
+
+<Hero diagram="version-drift" />
+
+## The central question
+
+A multi-agent system can fail even when every agent is individually capable. Imagine:
+
+- the Product Agent uses requirements **version 1.4**;
+- the Architect Agent uses **version 1.2**;
+- the Developer Agent uses an informal summary;
+- the QA Agent tests against **version 1.1**.
+
+Each agent's work may be internally consistent. The application as a whole won't be. This is not a reasoning problem; it's a **context-governance** problem.
+
+<Callout type="analogy" title="An analogy to carry through the lesson">
+A building site runs on drawings. If the electrician works from revision C, the plumber from revision E and the inspector from revision B, everyone does skilled work and the building still fails inspection. Real sites stamp every drawing with a revision and status, and keep one master set. Agent systems need the same discipline.
+</Callout>
+
+---
+
+## 1. WHAT: the different forms of context
+
+<Diagram id="context-layers" caption="Seven kinds of information. They overlap in practice, but each has a different job.">
+
+| Information type | What it contains | Example |
+| --- | --- | --- |
+| Current prompt | The immediate task | Implement registration |
+| Conversation history | Earlier messages in this interaction | Clarifications from the user |
+| Working context | What is supplied to the model right now | The relevant requirements and code |
+| Agent memory | Information kept for future tasks | Known project conventions |
+| Workflow state | Current execution status | Development in progress |
+| Project knowledge | Authoritative project artefacts | Approved requirements |
+| Execution history | A record of actions and results | Test execution logs |
+
+</Diagram>
+
+These categories overlap in some implementations, but they are different information-management needs. Most context bugs come from mixing them up, for example treating a chat clarification as if it were an approved requirement.
+
+---
+
+## 2. WHAT: context windows
+
+A **context window** is the amount of information a model can process in one interaction, measured in tokens. Larger windows hold more, but **more context does not automatically mean better results**.
+
+<Diagram id="context-window" caption="Fill the window and watch what happens to cost, speed and focus." />
+
+Stuffing everything in brings:
+
+- higher cost, because you pay per token;
+- higher latency;
+- irrelevant information that distracts the model;
+- conflicting versions side by side;
+- important details that become harder to locate;
+- uncertainty about which source is authoritative.
+
+<Callout type="principle" title="Principle">
+The goal is not to give every agent everything. It is to give each agent the right information for its current task.
+</Callout>
+
+---
+
+## 3. WHAT: Retrieval-Augmented Generation (RAG)
+
+**RAG** is a pattern in which the system retrieves relevant information from an external knowledge source and supplies it to the model as context. The term comes from a [2020 research paper by Lewis et al.](https://arxiv.org/abs/2005.11401).
+
+<Diagram id="rag-pipeline" caption="RAG, step by step. Note the version check before anything reaches the model.">
+1. Agent receives a task
+2. Create a retrieval query
+3. Search project knowledge
+4. Retrieve relevant documents
+5. Check source and version
+6. Supply context to the model
+7. Generate the task result
+</Diagram>
+
+A full RAG system may use: document ingestion, text extraction, **chunking** (splitting documents into passages), **embeddings** (numeric representations of meaning), vector or hybrid search, metadata filters, reranking and source references.
+
+<Callout type="misconception" title="Common misconception">
+"RAG means I need a vector database." Not at first. A well-organised folder of Markdown files with reliable search can be enough to start. Add embeddings and vector search when plain search genuinely stops finding the right material.
+</Callout>
+
+### Try it: retrieval in 20 lines
+
+A toy retriever that scores documents by shared words, skips anything not approved, and returns the best match with its source and version. Real systems use better scoring, but the shape is the same.
+
+```python title="toy_retriever.py"
+DOCS = [
+    {"id": "REQ-AUTH", "version": "1.4", "status": "approved",
+     "text": "Users sign up with email and password. Social login is excluded from release 1."},
+    {"id": "REQ-AUTH", "version": "1.2", "status": "superseded",
+     "text": "Users may sign up with Google or email."},
+    {"id": "REQ-TASKS", "version": "1.0", "status": "approved",
+     "text": "Each task has a title, an assignee and a due date."},
+]
+
+def words(s: str) -> set[str]:
+    return {w.strip(".,?").lower() for w in s.split()}
+
+def retrieve(query: str, k: int = 1) -> list[dict]:
+    live = [d for d in DOCS if d["status"] == "approved"]      # never serve drafts or old versions
+    scored = sorted(live, key=lambda d: len(words(query) & words(d["text"])), reverse=True)
+    return scored[:k]
+
+for d in retrieve("Can users sign up with Google?"):
+    print(f'{d["id"]} v{d["version"]}: {d["text"]}')
+```
+
+Output:
+
+```text
+REQ-AUTH v1.4: Users sign up with email and password. Social login is excluded from release 1.
+```
+
+Notice that the superseded v1.2, which mentions Google and would have scored highest, is never even considered. **Filtering by status is as important as ranking by relevance.**
+
+---
+
+## 4. WHAT: source of truth and versioning
+
+The system must tell **approved decisions** apart from drafts and assumptions. For each important artefact, keep:
+
+| Metadata | Why it matters |
+| --- | --- |
+| Unique identifier | Agents can cite exactly what they used |
+| Version | You can tell which revision a result was built on |
+| Status | draft · under review · approved · superseded |
+| Owner | Who may change it, and who decides disputes |
+| Last updated | Detects stale copies |
+| Related decisions | Links to the reasoning behind it |
+| Dependencies | What must change when this changes |
+| Change history | What changed, when and why |
+
+<Diagram id="artefact-lifecycle" caption="An artefact's life: draft → under review → approved → superseded." />
+
+<Callout type="warning" title="Rule">
+An agent must never silently treat a draft as an approved requirement.
+</Callout>
+
+---
+
+## 5. HOW: a recommended knowledge structure
+
+A starting layout for the project repository:
+
+```text title="project/"
+project/
+├── README.md
+├── product/
+│   ├── product-brief.md
+│   ├── requirements.md
+│   ├── business-rules.md
+│   └── acceptance-criteria.md
+├── architecture/
+│   ├── system-design.md
+│   ├── data-model.md
+│   ├── api-contracts.md
+│   └── decisions/
+├── engineering/
+│   ├── coding-standards.md
+│   └── development-plan.md
+├── quality/
+│   ├── test-strategy.md
+│   ├── test-cases.md
+│   └── defect-register.md
+├── governance/
+│   ├── permissions.md
+│   ├── approval-policy.md
+│   └── change-log.md
+└── evidence/
+    ├── test-results/
+    └── review-reports/
+```
+
+Each folder has a natural owner: `product/` belongs to the Product Agent (approved by you), `architecture/` to the Architect, `quality/` to QA, and `evidence/` is written by tools, not by agents' claims. This structure is a starting point and should evolve with the project.
+
+---
+
+## Exercise: map your project knowledge
+
+Create a knowledge architecture for ProjectTracker. Answer:
+
+1. Which artefacts are authoritative?
+2. Who owns each one?
+3. Which agents can read it, and which can update it?
+4. How are versions tracked?
+5. How are superseded decisions handled?
+6. How does an agent retrieve only the relevant information?
+
+**Deliverable:** a project knowledge map, an artefact ownership table and versioning rules.
+
+<Worksheet id="07-knowledge" />
+
+## Knowledge check
+
+<Quiz />
+
+## Key takeaway
+
+<Takeaway>
+Agents are only as consistent as the information they share. Keep one versioned source of truth, give each agent just what its task needs, and never let a draft pass for a decision.
+</Takeaway>
+
+<NextLesson number={8} teaser="Knowledge tells agents what is true. Tools let them change things. Lesson 08 designs tool contracts, least-privilege access and safe execution environments." />

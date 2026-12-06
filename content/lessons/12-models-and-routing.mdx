@@ -1,0 +1,191 @@
+---
+number: 12
+slug: models-and-routing
+part: governance-build
+title: Models, Routing and Cost Optimisation
+mainQuestion: Which model should perform which task, and why?
+readingTime: 16
+status: draft
+objectives:
+  - Explain why the biggest model is not the right choice for every task.
+  - Evaluate models on ten dimensions, using your own workload.
+  - Design a routing policy that matches task types to model profiles.
+  - Write explicit fallback rules, and know when not to fall back.
+  - Weigh local against hosted models.
+quiz:
+  - q: What is the right goal when choosing a model for a task?
+    options: ["Always use the largest model", "Meet the task's quality bar at acceptable cost and latency", "Always use the cheapest model"]
+    answer: 1
+    explain: The best choice is the one that meets the quality requirement at a cost and speed you can accept.
+  - q: A vendor says its model is "best at coding". What should you do?
+    options: ["Trust the label", "Test it on your actual workload", "Use it for every task"]
+    answer: 1
+    explain: Marketing labels aren't evidence. Benchmark on your own tasks.
+  - q: Using a different model for the Reviewer Agent guarantees what?
+    options: ["Independence and correctness", "Some diversity, but not independence or correctness", "Lower cost"]
+    answer: 1
+    explain: A different model adds diversity. Independence also needs separate instructions, evidence and access.
+  - q: A task is ambiguous and the first model gave a poor answer. What should the router do?
+    options: ["Retry with a bigger model", "Escalate for clarification; a different model won't fix an unclear task", "Retry with the same model ten times"]
+    answer: 1
+    explain: Don't blindly fall back to another model when the underlying task is ambiguous or unsafe.
+  - q: A local model loads fine on a laptop. Does that mean it will work well in the workflow?
+    options: ["Yes", "Not necessarily: benchmark the whole workflow, including context length and concurrency", "Only if it is quantised"]
+    answer: 1
+    explain: Loading isn't performing. Memory, context length and other workloads all affect real results.
+---
+
+<Hero diagram="model-router" />
+
+## The central question
+
+A high-capability model may be excellent at complex reasoning. Using it for *every* task, though, can make the system slower and more expensive than it needs to be. A small model may be perfectly good at classifying a request or extracting a few fields.
+
+<Callout type="principle" title="Principle">
+The goal is not to use the largest model. It is to use a model that meets the task's quality requirements at an acceptable cost and latency.
+</Callout>
+
+<Callout type="analogy" title="An analogy to carry through the lesson">
+A hospital doesn't send every patient to the senior consultant. Triage routes a sprained ankle to a nurse practitioner and chest pain straight to the cardiologist. Everyone gets the right level of care, and the consultant's time goes where it matters. Model routing is triage for tasks.
+</Callout>
+
+---
+
+## 1. WHAT: model selection dimensions
+
+Evaluate candidate models against:
+
+| Dimension | Why it matters for agents |
+| --- | --- |
+| Reasoning quality | Planning, trade-offs, debugging |
+| Coding capability | Implementation and code review |
+| Instruction following | Staying inside the role and its constraints |
+| Tool-calling reliability | Well-formed tool requests, every time |
+| Context window | How much material a task needs at once |
+| Structured-output reliability | Valid JSON for contracts and reports |
+| Latency | Interactive steps need fast answers |
+| Cost | Multiplied by every step of every workflow |
+| Data handling | Where your code and documents are allowed to go |
+| Local or hosted | Control versus convenience |
+
+A model's marketing label is not enough. **Test it on your actual workload.**
+
+---
+
+## 2. WHAT: model routing
+
+**Model routing** is selecting an appropriate model for each task.
+
+<Diagram id="routing-table" caption="Illustrative routing: each task type gets a model profile, not a brand.">
+
+| Task | Possible model profile |
+| --- | --- |
+| Simple classification | Small, fast model |
+| Requirements analysis | Strong instruction-following and reasoning model |
+| Architecture review | High-reasoning model |
+| Routine code generation | Coding-capable model |
+| Complex debugging | Strong reasoning and coding model |
+| Independent review | A different model, or an independently configured reviewer |
+| Embedding generation | Embedding model |
+
+</Diagram>
+
+<Callout type="misconception" title="Common misconception">
+"A different model makes the reviewer independent." A separate reviewer model adds diversity, which is useful. But independence also comes from separate instructions, separate evidence and read-only access. Using a different model does not guarantee independence, or correctness.
+</Callout>
+
+---
+
+## 3. HOW: the routing process
+
+A routing layer may consider:
+
+1. task type;
+2. complexity;
+3. required context;
+4. tool-calling requirements;
+5. quality threshold;
+6. latency budget;
+7. cost budget;
+8. data policy.
+
+The router picks a model; the agent runtime then executes the task with it.
+
+<Diagram id="cost-tradeoff" caption="Each task sits somewhere between &quot;cheap and fast&quot; and &quot;capable and slow&quot;. Illustrative positions only." />
+
+### Try it: a rule-based router
+
+```python title="router.py"
+PROFILES = {
+    "small":     {"cost": 1,  "good_for": {"classify", "extract"}},
+    "coder":     {"cost": 4,  "good_for": {"codegen", "tests"}},
+    "reasoning": {"cost": 10, "good_for": {"architecture", "debug", "requirements"}},
+}
+
+def route(task: str, sensitive: bool = False, failed_once: bool = False) -> str:
+    if sensitive:
+        return "local"                                   # data policy beats everything
+    if failed_once:
+        return "reasoning"                               # explicit fallback: escalate capability
+    fits = [name for name, p in PROFILES.items() if task in p["good_for"]]
+    return min(fits, key=lambda n: PROFILES[n]["cost"]) if fits else "reasoning"
+
+print(route("classify"))                       # small
+print(route("codegen"))                        # coder
+print(route("codegen", failed_once=True))      # reasoning
+print(route("requirements", sensitive=True))   # local
+```
+
+---
+
+## 4. WHAT: fallbacks
+
+Models fail too: provider outages, rate limits, context overflow, invalid structured output, tool-calling failures, poor evaluation results.
+
+**Fallback rules must be explicit.** For example: a low-cost model handles routine tasks, and a high-capability model is used if the task is complex or the first attempt fails evaluation.
+
+<Diagram id="fallback-chain" caption="A fallback chain, with a stop for tasks no model can fix." />
+
+<Callout type="warning" title="When not to fall back">
+Don't blindly retry with another model if the underlying task is ambiguous or unsafe. A bigger model given an unclear task produces a more confident wrong answer. Escalate to a human instead.
+</Callout>
+
+---
+
+## 5. HOW: local versus hosted models
+
+| | Local models | Hosted models |
+| --- | --- | --- |
+| Strengths | Run on your machine; more control over data; predictable marginal cost; can work offline | Stronger capabilities; simpler operations; no hardware to manage |
+| Costs | Hardware limits; model-serving overhead; context and memory limits; maintenance; often weaker on hard tasks | Usage fees; network dependence; data-governance questions |
+
+On a laptop with, say, 24 GB of memory, **model size, quantisation, context length and other running workloads all matter**. Benchmark the complete workflow; a model loading successfully doesn't mean it will perform well.
+
+---
+
+## Exercise: write a routing policy
+
+Create a model-routing policy for ProjectTracker's six-agent architecture. Specify:
+
+- task categories;
+- candidate model profiles;
+- minimum quality requirements;
+- fallback conditions;
+- cost and latency limits;
+- how model changes are evaluated (hint: Lesson 10's eval dataset).
+
+**Deliverable:** a model-routing matrix and evaluation plan.
+
+<Worksheet id="12-routing" />
+
+## Knowledge check
+
+<Quiz />
+
+## Key takeaway
+
+<Takeaway>
+Route each task to the cheapest model that meets its quality bar, make fallbacks explicit, and never use a bigger model to paper over an unclear or unsafe task.
+</Takeaway>
+
+<NextLesson number={13} teaser="Now, at last, technology choices. Lesson 13 maps the system's layers and shows how to evaluate frameworks without choosing by popularity." />
