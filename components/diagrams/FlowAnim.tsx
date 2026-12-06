@@ -122,7 +122,8 @@ export default function FlowAnim({
 
   return (
     <div ref={ref}>
-      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={title} className="diagram-text h-auto w-full">
+      <div className="diagram-scroll">
+      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={title} className={`diagram-text h-auto w-full ${width > 560 ? "diagram-wide" : ""}`}>
         <defs>
           <marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M0 0L10 5L0 10z" fill="var(--ink-faint)" />
@@ -187,6 +188,8 @@ export default function FlowAnim({
           );
         })}
       </svg>
+      </div>
+      {width > 560 && <p className="swipe-hint">Swipe sideways to see the whole diagram</p>}
       {showNotes && (
         <p className="mt-2 min-h-[1.5em] text-center text-sm text-[var(--ink-soft)]" aria-live="polite">
           {note ?? " "}

@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Design principles" };
 
 export default function Principles() {
   return (
-    <div className="mx-auto max-w-6xl px-5 py-14">
+    <div className="mx-auto max-w-6xl px-4 sm:px-5 py-14">
       <h1 className="text-4xl font-bold tracking-tight">15 design principles</h1>
       <p className="mt-3 max-w-2xl text-[var(--ink-soft)]">The ideas to carry through every design decision in an agent-driven system. Each links to the lesson that explains it.</p>
       <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

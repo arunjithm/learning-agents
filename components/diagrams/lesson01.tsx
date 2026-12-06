@@ -17,7 +17,8 @@ export function LadderHero() {
 
   const W = 760, H = 380, cx = 380, cy = 200;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Each step from LLM to autonomous agent adds a layer around the model" className="diagram-text h-auto w-full">
+    <div className="diagram-scroll">
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Each step from LLM to autonomous agent adds a layer around the model" className="diagram-text diagram-wide h-auto w-full">
       {[...shells].reverse().map((s, ri) => {
         const i = shells.length - 1 - ri;
         const w = 200 + i * 150, h = 90 + i * 84;
@@ -31,6 +32,7 @@ export function LadderHero() {
         );
       })}
     </svg>
+    </div>
   );
 }
 
@@ -170,7 +172,7 @@ export function AutonomyDial() {
     return `M${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2}`;
   };
   return (
-    <div className="grid items-center gap-6 md:grid-cols-[1.1fr_1fr]">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-6 md:grid-cols-[1.1fr_1fr]">
       <svg viewBox="0 0 400 230" role="img" aria-label={`Autonomy level ${lv}`} className="diagram-text h-auto w-full">
         {levels.map((_, i) => (
           <path key={i} d={arc(-90 + i * 30 + 2, -90 + (i + 1) * 30 - 2)} stroke={i <= lv ? (i >= 4 ? "#fb7185" : i >= 3 ? "#fbbf24" : "var(--accent)") : "var(--line)"}
@@ -214,7 +216,7 @@ const parts = [
 export function AnatomyPreview() {
   const [sel, setSel] = useState(0);
   return (
-    <div className="grid gap-5 md:grid-cols-[1fr_1fr]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-[1fr_1fr]">
       <div className="grid grid-cols-2 gap-3">
         {parts.map((p, i) => (
           <button key={p.k} onClick={() => setSel(i)} onMouseEnter={() => setSel(i)}

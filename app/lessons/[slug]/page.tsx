@@ -57,20 +57,20 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
       {/* Header */}
       <header className="relative overflow-hidden border-b border-[var(--line)]">
         <div className="pointer-events-none absolute inset-0 opacity-60" style={{ background: `radial-gradient(60% 80% at 15% 0%, color-mix(in srgb, ${part.color} 22%, transparent), transparent 70%)` }} />
-        <div className="relative mx-auto max-w-6xl px-5 pb-12 pt-14">
+        <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-10 sm:px-5 sm:pb-12 sm:pt-14">
           <Link href="/#roadmap" className="text-sm text-[var(--ink-soft)] hover:text-[var(--ink)]">← All lessons</Link>
           <div className="mt-6 flex items-center gap-3 text-sm font-semibold uppercase tracking-widest" style={{ color: part.color }}>
             <span>Part {part.number} · {part.title}</span>
           </div>
-          <h1 className="mt-3 max-w-4xl text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl">
+          <h1 className="mt-3 max-w-4xl text-[2rem] font-bold leading-[1.1] tracking-tight sm:text-5xl">
             <span className="mr-3 font-mono text-[0.6em] align-middle text-[var(--ink-faint)]">{pad(entry.number)}</span>{entry.title}
           </h1>
-          <p className="mt-5 max-w-3xl text-xl leading-relaxed text-[var(--ink-soft)]">{data?.mainQuestion ?? entry.question}</p>
+          <p className="mt-4 max-w-3xl text-lg leading-relaxed sm:mt-5 sm:text-xl text-[var(--ink-soft)]">{data?.mainQuestion ?? entry.question}</p>
           {data?.readingTime && <div className="mt-5 text-sm text-[var(--ink-faint)]">{data.readingTime} min read · WHY → WHAT → HOW · exercise · knowledge check</div>}
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 lg:grid-cols-[220px_minmax(0,1fr)]">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-5 lg:grid-cols-[220px_minmax(0,1fr)]">
         {/* Rail */}
         <aside className="hidden lg:block">
           <nav className="sticky top-20 mt-12 max-h-[calc(100vh-6rem)] overflow-y-auto pr-2 text-sm">
@@ -88,9 +88,22 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
           </nav>
         </aside>
 
-        <article className="min-w-0 max-w-3xl pb-10 pt-10">
+        <article className="min-w-0 max-w-3xl pb-10 pt-6 sm:pt-10">
+          <details className="mobile-menu card mb-6 lg:hidden">
+            <summary className="flex items-center justify-between px-4 py-3 text-sm font-medium">
+              <span>Lesson {entry.number} of {lessons.length} · jump to another lesson</span><span aria-hidden>▾</span>
+            </summary>
+            <div className="border-t border-[var(--line)] px-2 py-2 text-sm">
+              {lessons.map((l) => (
+                <Link key={l.slug} href={`/lessons/${l.slug}`}
+                  className={`flex gap-2 rounded-md px-2 py-2 ${l.slug === slug ? "bg-[var(--bg-soft)] font-medium text-[var(--ink)]" : "text-[var(--ink-soft)]"}`}>
+                  <span className="font-mono text-[var(--ink-faint)]">{pad(l.number)}</span>{l.short}
+                </Link>
+              ))}
+            </div>
+          </details>
           {data?.objectives && (
-            <div className="card mb-10 p-6">
+            <div className="card mb-10 p-5 sm:p-6">
               <div className="text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">By the end of this lesson you can</div>
               <ul className="mt-3 space-y-2">
                 {data.objectives.map((o) => (
@@ -111,7 +124,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
 
           <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--line)] pt-8">
             {content ? <MarkDone lesson={entry.number} /> : <span />}
-            <div className="flex gap-3 text-sm">
+            <div className="flex w-full flex-wrap gap-3 text-sm sm:w-auto">
               {prev && <Link href={`/lessons/${prev.slug}`} className="rounded-lg border border-[var(--line)] px-3 py-2 hover:border-[var(--ink-faint)]">← {pad(prev.number)} {prev.short}</Link>}
               {next && <Link href={`/lessons/${next.slug}`} className="rounded-lg border border-[var(--line)] px-3 py-2 hover:border-[var(--ink-faint)]">{pad(next.number)} {next.short} →</Link>}
             </div>

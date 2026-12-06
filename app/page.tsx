@@ -17,8 +17,8 @@ export default function Home() {
     <div>
       <section className="relative overflow-hidden">
         <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(50% 60% at 70% 10%, color-mix(in srgb, #818cf8 22%, transparent), transparent 70%), radial-gradient(40% 50% at 10% 30%, color-mix(in srgb, #2dd4bf 14%, transparent), transparent 70%)" }} />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 pb-16 pt-16 lg:grid-cols-[1fr_1.15fr]">
-          <div>
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-5 pb-12 pt-10 sm:pb-16 sm:pt-16 lg:grid-cols-[1fr_1.15fr]">
+          <div className="min-w-0">
             <div className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--bg-elev)] px-3 py-1 text-xs text-[var(--ink-soft)]">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--how)]" /> {lessons.length} lessons · 5 parts · no framework required
             </div>
@@ -30,19 +30,19 @@ export default function Home() {
               This course explains every part of that system, why it exists and how it works, before you choose a single framework.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href={`/lessons/${lessons[0].slug}`} className="rounded-xl bg-[#818cf8] px-5 py-3 font-semibold text-[#0b1020] transition hover:-translate-y-0.5">Start Lesson 01 →</Link>
-              <Link href="#roadmap" className="rounded-xl border border-[var(--line)] px-5 py-3 font-semibold transition hover:border-[var(--ink-faint)]">See the roadmap</Link>
+              <Link href={`/lessons/${lessons[0].slug}`} className="rounded-xl bg-[#818cf8] px-4 sm:px-5 py-3 font-semibold text-[#0b1020] transition hover:-translate-y-0.5">Start Lesson 01 →</Link>
+              <Link href="#roadmap" className="rounded-xl border border-[var(--line)] px-4 sm:px-5 py-3 font-semibold transition hover:border-[var(--ink-faint)]">See the roadmap</Link>
             </div>
           </div>
-          <div className="card p-4 sm:p-5"><HomeHero /></div>
+          <div className="card min-w-0 p-3 sm:p-5"><HomeHero /></div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-5 py-12">
+      <section className="mx-auto max-w-6xl px-4 sm:px-5 py-12">
         <h2 className="text-sm font-semibold uppercase tracking-widest text-[var(--ink-faint)]">How every lesson works</h2>
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-5">
           {method.map((m, i) => (
-            <div key={m.k} className="card relative p-5">
+            <div key={m.k} className="card relative p-4 last:col-span-2 sm:p-5 lg:last:col-span-1">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-bold tracking-widest" style={{ color: m.c }}>{m.k}</span>
                 <span className="font-mono text-xs text-[var(--ink-faint)]">{i + 1}</span>
@@ -53,7 +53,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="roadmap" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-12">
+      <section id="roadmap" className="mx-auto max-w-6xl scroll-mt-20 px-4 sm:px-5 py-12">
         <h2 className="text-3xl font-bold tracking-tight">The roadmap</h2>
         <p className="mt-2 max-w-2xl text-[var(--ink-soft)]">From the difference between a model and an agent, to a working multi-agent system you design and build yourself.</p>
         <div className="mt-10 flex flex-col gap-10">
@@ -87,7 +87,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-5 py-12">
+      <section className="mx-auto max-w-6xl px-4 sm:px-5 py-12">
         <div className="card grid gap-6 p-8 md:grid-cols-[1fr_1fr]">
           <div>
             <div className="text-xs font-semibold uppercase tracking-widest text-[var(--why)]">The running example</div>

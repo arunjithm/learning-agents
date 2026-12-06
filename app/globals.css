@@ -180,3 +180,16 @@ body {
 @keyframes orbit { to { transform: rotate(360deg); } }
 .orbit { animation: orbit 8s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .orbit { animation: none; } }
+
+/* ---------- Mobile ---------- */
+main { overflow-x: clip; }
+.diagram-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.swipe-hint { display: none; }
+@media (max-width: 639px) {
+  .diagram-wide { min-width: 560px; }
+  .swipe-hint { display: block; margin-top: 0.25rem; text-align: center; font-size: 0.72rem; color: var(--ink-faint); }
+  .prose-lesson pre { font-size: 0.78rem; }
+  .prose-lesson table { font-size: 0.85rem; }
+}
+.mobile-menu summary { list-style: none; cursor: pointer; }
+.mobile-menu summary::-webkit-details-marker { display: none; }

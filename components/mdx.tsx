@@ -42,7 +42,7 @@ export function CompareItem({ title, children }: { title: string; children: Reac
 
 function Figure({ caption, children, wide = true }: { caption?: string; children: ReactNode; wide?: boolean }) {
   return (
-    <figure className={`not-prose card my-8 p-4 sm:p-6 ${wide ? "lg:-mx-16" : ""}`}>
+    <figure className={`not-prose card -mx-1 my-8 p-3 sm:mx-0 sm:p-6 ${wide ? "lg:-mx-16" : ""}`}>
       {children}
       {caption && <figcaption className="mt-3 border-t border-[var(--line)] pt-3 text-center text-sm text-[var(--ink-soft)]">{caption}</figcaption>}
     </figure>

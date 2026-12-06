@@ -20,17 +20,28 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="font-sans antialiased">
         <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[color-mix(in_srgb,var(--bg)_80%,transparent)] backdrop-blur-md">
-          <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-5">
+          <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:gap-6 sm:px-5">
             <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
               <Logo />
-              <span>Learning Agents</span>
+              <span className="whitespace-nowrap">Learning Agents</span>
             </Link>
             <nav className="ml-auto flex items-center gap-1 text-sm text-[var(--ink-soft)]">
-              <Link href="/#roadmap" className="rounded-lg px-3 py-1.5 hover:bg-[var(--bg-soft)] hover:text-[var(--ink)]">Lessons</Link>
+              <Link href="/#roadmap" className="hidden rounded-lg px-3 py-1.5 hover:bg-[var(--bg-soft)] hover:text-[var(--ink)] sm:block">Lessons</Link>
               <Link href="/glossary" className="hidden rounded-lg px-3 py-1.5 hover:bg-[var(--bg-soft)] hover:text-[var(--ink)] sm:block">Glossary</Link>
               <Link href="/principles" className="hidden rounded-lg px-3 py-1.5 hover:bg-[var(--bg-soft)] hover:text-[var(--ink)] sm:block">Principles</Link>
-              <Link href="/progress" className="rounded-lg px-3 py-1.5 hover:bg-[var(--bg-soft)] hover:text-[var(--ink)]">Progress</Link>
+              <Link href="/progress" className="hidden rounded-lg px-3 py-1.5 hover:bg-[var(--bg-soft)] hover:text-[var(--ink)] sm:block">Progress</Link>
               <ThemeToggle />
+              <details className="mobile-menu relative sm:hidden">
+                <summary aria-label="Menu" className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-[var(--bg-soft)]">
+                  <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+                </summary>
+                <div className="card absolute right-0 top-12 flex w-48 flex-col p-2 text-base shadow-xl">
+                  <a href="/#roadmap" className="rounded-lg px-3 py-2.5 hover:bg-[var(--bg-soft)]">All lessons</a>
+                  <a href="/glossary" className="rounded-lg px-3 py-2.5 hover:bg-[var(--bg-soft)]">Glossary</a>
+                  <a href="/principles" className="rounded-lg px-3 py-2.5 hover:bg-[var(--bg-soft)]">Principles</a>
+                  <a href="/progress" className="rounded-lg px-3 py-2.5 hover:bg-[var(--bg-soft)]">My progress</a>
+                </div>
+              </details>
             </nav>
           </div>
         </header>
