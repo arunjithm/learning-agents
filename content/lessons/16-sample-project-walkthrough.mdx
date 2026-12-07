@@ -1,0 +1,278 @@
+---
+number: 16
+slug: sample-project-walkthrough
+part: hands-on
+title: "Sample Project: Agents and Skills at Work"
+mainQuestion: What does a repository with agents and skills look like, and what happens when you use them?
+readingTime: 22
+status: draft
+objectives:
+  - Find your way around a repository that holds agents, skills and project memory.
+  - Start a skill by name, and recognise when Claude starts one on its own.
+  - Delegate to a subagent by name and by @-mention, and read its report.
+  - Explain where each part of the final result came from.
+  - Explain why the main conversation stayed small while the work was large.
+quiz:
+  - q: 'In the walkthrough, nobody typed anything about conventions, yet export.py followed them. Why?'
+    options: ["Claude guessed", "The project-conventions skill's description matched the request, so Claude loaded it", "The code-reviewer agent rewrote the file"]
+    answer: 1
+    explain: 'Its description says to use it whenever writing Python code here. Claude saw that in its list of skill descriptions and loaded the full skill before writing.'
+  - q: 'The test-writer read three files and ran the tests twice. How much of that output reached the main conversation?'
+    options: ["All of it", "Only the test-writer's final report", "None, not even a summary"]
+    answer: 1
+    explain: 'The reads and runs happened in the subagent''s own context, which is discarded when it finishes. Only its final message came back.'
+  - q: 'The code-reviewer found a blocker. Why didn''t it fix it?'
+    options: ["It was too slow", "Its tools list has only Read, Grep and Glob, so it cannot edit files", "Reviewers are never allowed to see code"]
+    answer: 1
+    explain: 'Separation of duties (Lesson 09) enforced by the tools list (Lesson 08): the reviewer reports, someone else fixes, and the checks prove the fix.'
+  - q: 'What would happen if Claude tried to run /release-notes on its own?'
+    options: ["It would run normally", "It can't: the skill sets disable-model-invocation, so only you can start it", "It would ask the code-reviewer first"]
+    answer: 1
+    explain: 'Writing release notes is a moment you choose. disable-model-invocation: true keeps the skill out of Claude''s hands, and its description out of Claude''s context.'
+  - q: 'Why does the release-notes skill include !`git status --short` and not only !`git diff --stat HEAD`?'
+    options: ["git status is faster", "git diff against HEAD does not list new, untracked files such as export.py", "It is required by the skill format"]
+    answer: 1
+    explain: 'New files that are not yet committed are untracked, and git diff HEAD ignores them. Testing the skill on the sample project caught exactly this gap.'
+---
+
+<Hero diagram="sample-run" />
+
+## The central question
+
+Lesson 15 explained how to create subagents and skills. This lesson puts them in a real repository and uses them to ship a feature, step by step, so you can see what each one contributes and what the result looks like.
+
+The project is **ProjectTracker Mini**, a deliberately tiny slice of the ProjectTracker app this course has followed since Lesson 01: tasks with a title, status, due date and assignee. The goal for the session is one feature: **export tasks to CSV.**
+
+<Callout type="note" title="Download it and follow along">
+The sample is plain Python 3 with no packages and no API keys. Get the [starter project](/samples/projecttracker-mini-starter.zip) to try the walkthrough yourself, or the [finished project](/samples/projecttracker-mini-finished.zip) to compare your result. You need [Claude Code](https://code.claude.com/docs/en/quickstart) installed to run the agents and skills; the code and tests run without it.
+</Callout>
+
+---
+
+## 1. WHAT: the repository
+
+Click through the files. Use the toggle to compare the **starter** project with the state **after the walkthrough**; files marked *new* or *changed* are what the session produced.
+
+<RepoExplorer />
+
+### What each part is for
+
+| Path | Kind | Loaded | Role in the walkthrough |
+| --- | --- | --- | --- |
+| `CLAUDE.md` | Project memory | Every session, in full | Facts: Python 3.10+, unittest, no dependencies |
+| `.claude/settings.json` | Permissions | Every session | Lets the tests run without asking; blocks `git push` |
+| `.claude/agents/test-writer.md` | Subagent | Description at start; body when delegated to | Writes and runs tests, reports suspected bugs |
+| `.claude/agents/code-reviewer.md` | Subagent, read-only | Description at start; body when delegated to | Finds problems, cannot fix them |
+| `.claude/skills/project-conventions/` | Reference skill, Claude-only | Description at start; body when relevant | House rules for code, tests and output |
+| `.claude/skills/run-checks/` | Task skill + script | Description at start; body when used | Runs `check.sh`, summarises pass and fail |
+| `.claude/skills/release-notes/` | Task skill, you-only | Body only when you type `/release-notes` | Writes the changelog entry from git |
+| `src/`, `tests/`, `docs/` | The project itself | When read | What the agents work on |
+
+<Callout type="insight" title="Three layers of instructions">
+`CLAUDE.md` holds a few facts that are always true, so it is always loaded. Skills hold know-how and procedures that are needed sometimes, so they load on demand. Agents hold whole roles that should work apart from you. Putting each instruction in the right layer keeps the context window small (Lesson 07).
+</Callout>
+
+### Look closely at the two agents
+
+Both agents preload the same conventions skill, so the rules live in one place. What makes them different is their **tools** and their **report format**:
+
+| | test-writer | code-reviewer |
+| --- | --- | --- |
+| `tools` | Read, Grep, Glob, **Write, Edit, Bash** | Read, Grep, Glob |
+| `model` | sonnet (routine, high volume) | opus (careful judgement) |
+| `skills` | project-conventions | project-conventions |
+| Must report | tests added, result line, suspected bugs | findings by severity, then a verdict |
+| May change code? | Writes tests only; told to report code bugs, not fix them | No: it has no tool that can |
+
+---
+
+## 2. HOW: set up
+
+```bash
+unzip projecttracker-mini-starter.zip && cd projecttracker-mini
+python3 -m unittest discover -s tests          # 6 tests, OK: the starter works
+git init && git add -A && git commit -m "Starter project"
+claude                                          # start Claude Code here
+```
+
+The `git` step matters: the release-notes skill reads the git history. When Claude Code starts in this folder, it reads `CLAUDE.md`, the permission rules, and the **descriptions** of both agents and of the two skills Claude may use. The skill bodies and agent prompts are not loaded yet.
+
+<Callout type="warning" title="Trust prompt">
+The first time you open a folder, Claude Code asks whether you trust it, because project settings and skills can pre-approve commands. This is the moment to read `.claude/` (Lesson 15). In this sample, the only pre-approved commands run the tests and read git.
+</Callout>
+
+---
+
+## 3. HOW: the walkthrough
+
+Each step shows a condensed replay of the session. The script outputs and test results are real: they are what the sample project's files produce. Claude's wording will differ from run to run, and the exact screen layout depends on your Claude Code version.
+
+### Step 1. Ask for the feature: a reference skill loads by itself
+
+<StepThrough diagram="transcript-step1">
+
+You asked for code, not for conventions. Claude saw that the `project-conventions` description ("Use whenever writing or reviewing Python code… in this repository") matched, and loaded it before writing. That's why `export.py` has a module docstring, type hints, ISO dates and no dependencies without you saying so.
+
+The skill is marked `user-invocable: false`, so it doesn't appear in your `/` menu: it's background knowledge, not a command.
+
+</StepThrough>
+
+### Step 2. Type `/run-checks`: a task skill runs its script
+
+<StepThrough diagram="transcript-step2">
+
+Typing the name at the start of your message runs the skill. Its body tells Claude to run `scripts/check.sh` and summarise; its `allowed-tools` pre-approves exactly that one command, so there was no permission prompt. The script itself never entered the context, only its output.
+
+The check failed on purpose: the conventions say one test file per module, and `export.py` has none yet.
+
+</StepThrough>
+
+### Step 3. Delegate the tests: a subagent works in its own context
+
+<StepThrough diagram="transcript-step3">
+
+Naming the agent in plain words is enough. Claude wrote a task prompt and started `test-writer` on Sonnet, with the conventions skill preloaded. The agent read the code, wrote `tests/test_export.py`, ran the suite, and returned **only** its report, in exactly the format its system prompt asked for.
+
+Notice the last line, *"Suspected bugs: none"*. The tests the agent thought of all passed. Passing tests show the code does what the tests check; they don't show the tests checked the right things. That's the next step's job.
+
+</StepThrough>
+
+### Step 4. @-mention the reviewer: a read-only agent finds what tests missed
+
+<StepThrough diagram="transcript-step4">
+
+The @-mention makes sure `code-reviewer` runs. It used Opus, read the new code with the same conventions in hand, and caught a real security issue: **CSV injection**. A task titled `=HYPERLINK(…)` would be exported as a live formula that a spreadsheet runs when someone opens the file. The conventions skill had a rule for this ("anything written to a file a person will open is untrusted output: escape it"), and the reviewer applied it.
+
+The reviewer couldn't fix the problem because its tools list has no way to edit. Finding and fixing are separate duties (Lesson 09), and here the separation is enforced, not just requested.
+
+</StepThrough>
+
+### Step 5. Fix and re-check: Claude uses a skill when your words call for it
+
+<StepThrough diagram="transcript-step5">
+
+Claude added a small `safe_cell()` function that prefixes formula-like text with a quote, used it for the title and assignee, and added two tests. Your message asked for the checks, so Claude used the `run-checks` skill itself this time: it isn't restricted, so both you and Claude can start it. All 12 tests pass and the conventions check is green.
+
+</StepThrough>
+
+### Step 6. Type `/release-notes 0.2.0`: a skill only you can start
+
+<StepThrough diagram="transcript-step6">
+
+`0.2.0` replaced `$ARGUMENTS`. Before Claude read the skill, Claude Code ran the three `` !`git …` `` lines and pasted their output in, so Claude started with the real list of changed files. Claude then read the template, wrote an entry for **users** rather than developers, and stopped without committing, as the skill says.
+
+This skill sets `disable-model-invocation: true`. Claude couldn't have run it on its own initiative, and its description isn't even in Claude's context until you type the name.
+
+</StepThrough>
+
+<Callout type="insight" title="A bug found by testing the skill">
+The first version of this skill only had `` !`git diff --stat HEAD` ``. On the sample project it reported one changed file, because `git diff` ignores files that are new and uncommitted, such as `export.py`. Adding `` !`git status --short` `` fixed it. Test your skills on a real repository before you trust them, just like code (Lesson 10).
+</Callout>
+
+---
+
+## 4. WHAT: the result, explained
+
+After six steps, the working tree holds a tested, reviewed, documented feature that hasn't been committed. The commit is yours to make.
+
+```text
+ M docs/CHANGELOG.md        +10      0.2.0 entry, from /release-notes
+ M src/tracker/__init__.py   +3 −2    exports to_csv, version 0.2.0
+?? src/tracker/export.py     +39      the feature, with the reviewer's fix
+?? tests/test_export.py      +40      4 tests from test-writer, 2 added after review
+```
+
+```text
+$ python3 -m unittest discover -s tests
+Ran 12 tests in 0.001s
+OK
+```
+
+The heart of the result is `export.py`. Every line can be traced back to a part of the setup:
+
+```python
+"""Export tasks to CSV so they can be opened in a spreadsheet."""   # conventions: module docstring
+
+COLUMNS = ("id", "title", "status", "due", "assignee")
+
+# A cell starting with one of these is run as a formula by spreadsheet apps.
+FORMULA_START = ("=", "+", "-", "@", "\t", "\r")                    # code-reviewer's blocker
+
+
+def safe_cell(text: str) -> str:                                     # conventions: type hints
+    """Return text that a spreadsheet shows as text, never runs as a formula."""
+    return "'" + text if text.startswith(FORMULA_START) else text
+
+
+def to_csv(tasks: Iterable[Task]) -> str:
+    ...
+    writer = csv.writer(out, lineterminator="\n")                    # CLAUDE.md: standard library only
+    writer.writerow(COLUMNS)
+    for t in tasks:
+        writer.writerow([
+            t.id,
+            safe_cell(t.title),
+            t.status,
+            t.due.isoformat() if t.due else "",                      # conventions: ISO 8601 dates
+            safe_cell(t.assignee or ""),
+        ])
+```
+
+### Who contributed what
+
+| Part | What it did | What would have happened without it |
+| --- | --- | --- |
+| `CLAUDE.md` | Set the basic facts for every step | Claude might reach for pytest or a CSV package |
+| `project-conventions` skill | Shaped the code, the tests **and** the review | Style drifts; the reviewer has no rule to check output escaping against |
+| `run-checks` skill | Gave a repeatable, scripted verdict, twice | "Looks good to me" instead of evidence |
+| `test-writer` agent | Wrote 4 tests out of sight, on a cheaper model | Dozens of lines of file reads and test output in your conversation |
+| `code-reviewer` agent | Found the CSV-injection blocker | The vulnerability ships: every test was green |
+| `release-notes` skill | Turned the diff into user-facing notes, on your command | Notes written from memory, or not at all |
+| You | Asked, chose when to review and release, will commit | Nothing ships without a person's decision (Lesson 11) |
+
+### Where the context went
+
+<Diagram id="context-ledger" caption="Illustrative proportions. The agents' work happened in contexts that were thrown away; only their reports joined yours." />
+
+The test writer and the reviewer together did more reading than the main conversation did, yet your conversation only received two short reports. Add the three bars together and they don't fit in one window. If all of that work had happened in your conversation, it would have filled up before you asked for release notes, and older details would have been compacted away (Lesson 07).
+
+<Callout type="principle" title="The pattern behind the result">
+Know-how in skills, roles in agents, facts in `CLAUDE.md`, limits in tools and settings, and evidence from scripts. Each piece is small, readable and versioned with the code, and each can be tested and improved on its own.
+</Callout>
+
+---
+
+## 5. HOW: make it your own
+
+Some ways to extend the sample, each using an idea from this part:
+
+- Give `code-reviewer` a `memory: project` field so it keeps notes on recurring problems across sessions.
+- Add `paths: src/**/*.py` to `project-conventions` so it only activates for source files.
+- Turn `run-checks` into a forked skill (`context: fork`) so even its output stays out of your conversation.
+- Add a `security-reviewer` agent with its own checklist skill, and run it alongside `code-reviewer`.
+- Run the whole flow without a chat: `claude -p "…"` in a script or CI job (Lesson 14).
+
+---
+
+## Exercise: run it, then extend it
+
+1. Download the starter, run the six steps, and compare your `export.py` and changelog with the finished project. Note every difference and decide whether it matters.
+2. Add one agent or skill from the list above, and run a step that proves it works.
+
+**Deliverable:** a walkthrough log of your agents and skills at work: what you typed, what ran (skill or agent), what came back, and what you changed as a result.
+
+<Worksheet id="16-walkthrough" />
+
+## Knowledge check
+
+<Quiz />
+
+## Key takeaway
+
+<Takeaway>
+In a real repository, agents and skills are just files: a few facts in CLAUDE.md, know-how and procedures in skills, roles with limited tools in agents. Used together, they produced a feature that was written to the house rules, tested, independently reviewed and documented, while your own conversation stayed short.
+</Takeaway>
+
+## Where to go next
+
+Head to [your progress](/progress) to see your deliverables in one place, or to the [code samples](/resources) page to download the sample project again.

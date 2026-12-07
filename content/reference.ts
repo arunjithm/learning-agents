@@ -83,4 +83,6 @@ export const deliverables: Record<number, string> = {
   12: "Model-routing policy",
   13: "Architecture decision record",
   14: "Working capstone demonstration",
+  15: "One subagent file and one skill folder for your own project",
+  16: "A walkthrough log of your agents and skills at work",
 };

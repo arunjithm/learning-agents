@@ -4,4 +4,6 @@ export const diagramIds = [
   "workflow-token", "pattern-gallery", "workflow-graph", "state-machine", "failure-router",
   "target-architecture", "multi-agent-architecture", "three-patterns", "context-drift", "memory-vs-state", "permission-ladder", "execution-loop", "react-terminal", "eval-scorecard", "disagreement-flow", "comm-patterns", "context-window", "artefact-lifecycle", "tool-roundtrip", "metrics-dashboard", "cost-tradeoff", "fallback-chain",
   "single-vs-multi", "exploded-agent", "decomposition-tree", "telephone-game", "version-drift", "sandbox", "sdlc-swimlane", "gate-pipeline", "injection-demo", "model-router", "architecture-hero", "capstone-hero",
+  "agents-vs-skills", "subagent-delegation", "skill-loading", "skill-or-agent", "sample-run",
+  "transcript-step1", "transcript-step2", "transcript-step3", "transcript-step4", "transcript-step5", "transcript-step6", "context-ledger",
 ];
