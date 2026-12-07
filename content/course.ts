@@ -24,6 +24,7 @@ export const parts: Part[] = [
   { id: "knowledge-tools", number: 3, title: "Knowledge and Tools", blurb: "Giving agents the right information and safe hands.", color: "#fbbf24" },
   { id: "se-agents", number: 4, title: "Software Engineering Agents", blurb: "Dividing the software lifecycle and proving quality.", color: "#c084fc" },
   { id: "governance-build", number: 5, title: "Governance and Build", blurb: "Safety, models, technology choices and the capstone.", color: "#fb7185" },
+  { id: "hands-on", number: 6, title: "Hands-on: Agents and Skills", blurb: "Create real subagents and skills, and watch them work in a sample repository.", color: "#38bdf8" },
 ];
 
 export const lessons: LessonEntry[] = [
@@ -41,6 +42,8 @@ export const lessons: LessonEntry[] = [
   { number: 12, slug: "models-and-routing", part: "governance-build", title: "Models, Routing and Cost Optimisation", short: "Model routing", question: "Which model should perform which task, and why?" },
   { number: 13, slug: "choosing-the-architecture", part: "governance-build", title: "Choosing the Architecture and Technology", short: "Tech choice", question: "How do we translate the concepts into a real system?" },
   { number: 14, slug: "build-lab-and-capstone", part: "governance-build", title: "Build Laboratory and Capstone", short: "Capstone", question: "How do we build, test and improve the complete system?" },
+  { number: 15, slug: "creating-agents-and-skills", part: "hands-on", title: "Creating Agents and Skills", short: "Agents & skills", question: "How do you create an agent, how do you create a skill, and which one does a job need?" },
+  { number: 16, slug: "sample-project-walkthrough", part: "hands-on", title: "Sample Project: Agents and Skills at Work", short: "Sample project", question: "What does a repository with agents and skills look like, and what happens when you use them?" },
 ];
 
 export const partById = (id: string) => parts.find((p) => p.id === id)!;

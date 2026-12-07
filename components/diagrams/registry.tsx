@@ -5,6 +5,7 @@ import type { ComponentType } from "react";
 import { LadderHero, Tokenisation, AssistantFlow, AgentLoop, AutonomyDial, AnatomyPreview } from "./lesson01";
 import { SingleVsMulti, ExplodedAgent, DecompositionTree, TelephoneGame, VersionDrift, Sandbox, SdlcSwimlane, GatePipeline, InjectionDemo, ModelRouter, ArchitectureHero, CapstoneHero } from "./heroes";
 import { MultiAgentArchitecture, ThreePatterns, ContextDrift, MemoryVsState, PermissionLadder, ExecutionLoop, ReactTerminal, EvalScorecard, DisagreementFlow, CommPatterns, ContextWindow, ArtefactLifecycle, ToolRoundtrip, MetricsDashboard, CostTradeoff, FallbackChain } from "./inline";
+import { AgentsVsSkillsHero, SubagentDelegation, SkillLoading, SkillOrAgent, SampleRunHero, TranscriptStep1, TranscriptStep2, TranscriptStep3, TranscriptStep4, TranscriptStep5, TranscriptStep6, ContextLedger } from "./agents-skills";
 import { OrchestraHero, PatternGallery, WorkflowGraph, StateMachine, FailureRouter } from "./lesson05";
 
 export const diagrams: Record<string, ComponentType> = {
@@ -48,6 +49,18 @@ export const diagrams: Record<string, ComponentType> = {
   "model-router": ModelRouter,
   "architecture-hero": ArchitectureHero,
   "capstone-hero": CapstoneHero,
+  "agents-vs-skills": AgentsVsSkillsHero,
+  "subagent-delegation": SubagentDelegation,
+  "skill-loading": SkillLoading,
+  "skill-or-agent": SkillOrAgent,
+  "sample-run": SampleRunHero,
+  "transcript-step1": TranscriptStep1,
+  "transcript-step2": TranscriptStep2,
+  "transcript-step3": TranscriptStep3,
+  "transcript-step4": TranscriptStep4,
+  "transcript-step5": TranscriptStep5,
+  "transcript-step6": TranscriptStep6,
+  "context-ledger": ContextLedger,
 };
 
 

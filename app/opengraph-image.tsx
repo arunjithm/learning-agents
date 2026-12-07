@@ -17,7 +17,7 @@ export default function OG() {
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 78, fontWeight: 800, lineHeight: 1.05 }}>Learn how AI agents</div>
           <div style={{ fontSize: 78, fontWeight: 800, lineHeight: 1.05, color: "#2dd4bf" }}>really work.</div>
-          <div style={{ marginTop: 24, fontSize: 30, color: "#9ca3af" }}>14 illustrated lessons, from first principles to a working multi-agent system.</div>
+          <div style={{ marginTop: 24, fontSize: 30, color: "#9ca3af" }}>16 illustrated lessons, from first principles to a working multi-agent system.</div>
         </div>
         <div style={{ display: "flex", gap: 14 }}>
           {parts.map(([n, c]) => (

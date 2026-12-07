@@ -1,0 +1,321 @@
+---
+number: 15
+slug: creating-agents-and-skills
+part: hands-on
+title: Creating Agents and Skills
+mainQuestion: How do you create an agent, how do you create a skill, and which one does a job need?
+readingTime: 20
+status: draft
+objectives:
+  - Explain the difference between a subagent and a skill in one sentence each.
+  - Create a subagent file with a name, description, tools, model and system prompt.
+  - Create a skill folder with a SKILL.md, arguments, supporting files and invocation controls.
+  - Decide whether a job needs a skill, a subagent, both, or neither.
+  - Combine the two, by preloading skills into a subagent or running a skill in a subagent.
+quiz:
+  - q: 'What is the most important difference between a skill and a subagent?'
+    options: ["Skills are written in Markdown and subagents in Python", "A skill's instructions join the current conversation; a subagent works in its own separate context and returns a summary", "Only subagents can run shell commands"]
+    answer: 1
+    explain: 'Both are Markdown files with frontmatter. The difference is where the work happens: a skill adds know-how to the conversation you are in; a subagent is a separate worker with its own context, tools and model.'
+  - q: 'You want a reviewer that can read the code but can never change it. Where do you enforce that?'
+    options: ["In the system prompt: \"never edit files\"", "In the tools field: Read, Grep, Glob", "In the skill description"]
+    answer: 1
+    explain: 'Instructions guide behaviour; the tools list enforces it (Lesson 08). With no Write, Edit or Bash, the reviewer cannot change anything, however it is prompted.'
+  - q: 'Your /deploy-staging skill must never run unless a person types it. Which frontmatter does that?'
+    options: ["user-invocable: false", "disable-model-invocation: true", "context: fork"]
+    answer: 1
+    explain: 'disable-model-invocation: true means only you can start it. user-invocable: false is the opposite: only Claude can use it, and it is hidden from the / menu.'
+  - q: 'Claude keeps ignoring your subagent even when it would help. What should you fix first?'
+    options: ["Its description: Claude decides to delegate by reading it", "Its colour", "Its file name"]
+    answer: 0
+    explain: 'Claude picks subagents (and skills) by matching your request against their descriptions. Say clearly what the agent does and when to use it, for example "Use proactively after code changes".'
+  - q: 'A test-writer subagent should follow the team''s test conventions, which are written as a skill. What is the cleanest setup?'
+    options: ["Copy the conventions into the agent's system prompt", "List the skill in the agent's skills field so it is preloaded", "Ask the user to paste the conventions each time"]
+    answer: 1
+    explain: 'skills: [test-conventions] injects the full skill into the subagent at startup. The conventions stay in one place, and every agent that needs them can preload them.'
+---
+
+<Hero diagram="agents-vs-skills" />
+
+## The central question
+
+So far this course has designed agents on paper: roles, contracts, tools, permissions and evaluation. This part turns the design into files you can create today, in a real coding agent.
+
+We'll use **Claude Code** for the concrete examples, because its agents and skills are plain text files in your repository, so you can read every part of them. Other agent tools have similar ideas under different names; the design questions are the same everywhere.
+
+Claude Code gives you two building blocks, and they answer two different questions:
+
+- A **subagent** answers *"who should do this work, and where?"*
+- A **skill** answers *"what should Claude know, or which procedure should it follow?"*
+
+<Callout type="analogy" title="An analogy to carry through the lesson">
+Think of a busy kitchen. A **skill** is a recipe card: any cook can pull it off the shelf, follow it at their own station, and put it back. A **subagent** is another cook: you hand them a ticket, they work at their own station with their own knives, and they hand back a finished plate. A recipe makes the same cook better; another cook takes work off the first cook's station.
+</Callout>
+
+---
+
+## 1. WHY: two different problems
+
+As you use a coding agent on real work, two problems show up quickly.
+
+**Problem one: you keep repeating yourself.** "Use unittest, not pytest." "Dates are ISO 8601." "Run the check script before you say it's done." You paste the same instructions, checklist or procedure into the chat again and again. That is a job for a **skill**: write it once, and Claude loads it when it's relevant, or when you type its name.
+
+**Problem two: the conversation fills up with noise.** You ask a question, and Claude reads thirty files and runs the test suite three times to answer it. All that output now sits in your conversation (its **context window**, Lesson 07) and pushes out what matters. That is a job for a **subagent**: a separate worker with its own context does the noisy part and returns only the result.
+
+Subagents solve some other problems on the way:
+
+| A subagent lets you… | Because it has its own… |
+| --- | --- |
+| keep the main conversation focused | context window |
+| enforce limits, such as a read-only reviewer | tools list and permissions |
+| use a faster, cheaper model for simple work | model setting (Lesson 12) |
+| get an independent second opinion | system prompt and fresh eyes (Lesson 09) |
+
+---
+
+## 2. HOW: create a subagent
+
+A subagent is **one Markdown file**. The YAML frontmatter between the `---` lines configures it; everything below is its **system prompt**.
+
+```markdown
+---
+name: code-reviewer
+description: Read-only reviewer. Use proactively after code changes to check correctness, security and conventions.
+tools: Read, Grep, Glob
+model: opus
+---
+
+You are a strict but fair code reviewer. You cannot edit files:
+find problems and explain them.
+
+For each finding, report: severity, file and line, the problem,
+why it matters, and the fix you suggest. End with "Approve" or
+"Request changes". Never invent problems.
+```
+
+### Where the file goes
+
+| Location | Available in |
+| --- | --- |
+| `.claude/agents/<name>.md` | This project. Commit it, and your whole team gets the agent. |
+| `~/.claude/agents/<name>.md` | Every project on your computer. |
+| A plugin's `agents/` folder | Wherever the plugin is installed. |
+| `claude --agents '{…}'` (JSON) | This session only. Handy for experiments and scripts. |
+
+If two definitions share a name, the more specific location wins: project agents override your personal ones. You can create the file yourself, or simply ask Claude: *"Create a code-reviewer subagent in .claude/agents/ that is read-only and uses Opus."* Claude Code notices new and changed agent files within a few seconds.
+
+### The frontmatter fields that matter most
+
+Only `name` and `description` are required.
+
+| Field | What it controls | Example |
+| --- | --- | --- |
+| `name` | The agent's identity, used to invoke it | `code-reviewer` |
+| `description` | **When Claude should delegate to it.** Claude reads this to decide. | `Use proactively after code changes` |
+| `tools` | The only tools it may use. Leave it out to inherit all of them. | `Read, Grep, Glob` |
+| `disallowedTools` | Tools to remove from the inherited set | `Write, Edit` |
+| `model` | Which model runs it | `sonnet`, `opus`, `haiku`, `inherit` |
+| `skills` | Skills to load into its context at startup | `[project-conventions]` |
+| `permissionMode` | How it handles permission prompts | `default`, `acceptEdits`, `plan` |
+| `maxTurns` | A hard limit on how long it may work (Lesson 05) | `20` |
+| `isolation` | `worktree` gives it its own copy of the repository | `worktree` |
+| `memory` | Lets it keep notes across sessions | `project` |
+| `color` | Its colour in the transcript | `green` |
+
+<Callout type="insight" title="The description is the trigger">
+Claude decides whether to delegate by reading descriptions, the same way it chooses tools (Lesson 08). Say **what** the agent does and **when** to use it. Phrases such as *"Use proactively after code changes"* make Claude more willing to hand work over on its own.
+</Callout>
+
+### What the subagent sees, and what it returns
+
+<Diagram id="subagent-delegation" caption="Claude matches your request against descriptions, starts the subagent with its own prompt, and gets back only its final message." />
+
+A subagent starts **fresh**. It does not see your conversation. It receives its own system prompt (the body of its file), the task prompt Claude writes for it, and basic facts such as the working directory and the project's `CLAUDE.md`. When it finishes, its final message is all that comes back.
+
+That has two consequences:
+
+1. **Write the system prompt as if for a new colleague** who has never seen the project. Spell out the steps and the exact shape of the report you want back (Lesson 06's handoff contracts).
+2. **The summary is the product.** Ask for the result, the evidence and anything suspicious, not a diary of what it did.
+
+### How to call a subagent
+
+| How | You type | Use it when |
+| --- | --- | --- |
+| Automatic | *"Review my changes"* | The description fits, and Claude decides to delegate |
+| By name | *"Use the code-reviewer agent to check auth.py"* | You want that agent; Claude still writes the task prompt |
+| @-mention | `@"code-reviewer (agent)" check auth.py` | You want to be sure it runs for this task |
+| Whole session | `claude --agent code-reviewer` | The entire session should take that agent's prompt, tools and model |
+
+---
+
+## 3. HOW: create a skill
+
+A skill is **a folder** with a `SKILL.md` file inside. The folder can also hold templates, reference documents and scripts.
+
+```text
+.claude/skills/
+└── release-notes/
+    ├── SKILL.md        ← required: frontmatter + instructions
+    └── template.md     ← optional: read only when the instructions need it
+```
+
+```markdown
+---
+name: release-notes
+description: Writes the changelog entry for a release from the git history.
+disable-model-invocation: true
+argument-hint: "[version]"
+allowed-tools: Bash(git log *) Bash(git diff *) Read Edit
+---
+
+Write the changelog entry for version **$ARGUMENTS**.
+
+## Recent history
+!`git log --oneline -10`
+
+## Steps
+1. Fill in [template.md](template.md), written for users, not developers.
+2. Insert it at the top of docs/CHANGELOG.md. Do not commit.
+```
+
+### Where the folder goes
+
+| Location | Available in |
+| --- | --- |
+| `.claude/skills/<name>/SKILL.md` | This project. Commit it to share it. |
+| `~/.claude/skills/<name>/SKILL.md` | Every project on your computer |
+| A plugin's `skills/` folder | Wherever the plugin is installed, as `/plugin-name:skill-name` |
+
+The folder name becomes the command: `.claude/skills/release-notes/` is run with `/release-notes`. Older custom commands in `.claude/commands/*.md` still work; skills replace them because a skill can carry supporting files.
+
+### Two kinds of skill
+
+| Kind | Holds | Example | Typically started by |
+| --- | --- | --- | --- |
+| **Reference** | Knowledge to apply while working: conventions, domain rules, how a legacy system works | `project-conventions`, `api-style` | Claude, automatically, when the description matches |
+| **Task** | A step-by-step procedure with an outcome | `run-checks`, `release-notes`, `deploy` | You, by typing `/name` |
+
+### The frontmatter fields that matter most
+
+Every field is optional, but write a `description`: it is how Claude knows when the skill is relevant.
+
+| Field | What it does |
+| --- | --- |
+| `description` | What the skill does and when to use it. Put the key use first. |
+| `disable-model-invocation: true` | **Only you** can start it, with `/name`. Use it for anything with side effects, such as deploying or sending messages. |
+| `user-invocable: false` | **Only Claude** can use it; it is hidden from the `/` menu. Use it for background knowledge. |
+| `allowed-tools` | Tools Claude may use without asking while the skill is active |
+| `argument-hint` | The hint shown after `/name`, such as `[version]` |
+| `context: fork` (+ `agent`) | Run the skill inside a subagent instead of the main conversation |
+| `paths` | Only activate the skill for matching files, such as `src/api/**` |
+
+### Three features that make skills powerful
+
+- **Arguments.** `/release-notes 0.2.0` replaces `$ARGUMENTS` with `0.2.0`. Use `$0`, `$1`… for separate arguments.
+- **Live context.** A line such as `` !`git log --oneline -10` `` runs **before** Claude reads the skill, and its output replaces the line. Claude sees real data, not a command to run.
+- **Supporting files.** Templates and reference docs are read only when needed, and scripts are run without being read at all. `${CLAUDE_SKILL_DIR}` points at the skill's folder, wherever it is installed.
+
+### How a skill loads
+
+<Diagram id="skill-loading" caption="Progressive loading keeps unused skills almost free." />
+
+This is why you can keep many skills without filling the context window: until a skill is used, Claude carries only its one-line description. Once used, the skill's body **stays in the conversation** for the rest of the session, so keep `SKILL.md` short (well under 500 lines) and move detail into supporting files.
+
+<Callout type="note" title="Skills travel">
+Skills follow an open format, [Agent Skills](https://agentskills.io). A skill that uses only the basic fields (`name`, `description`, `allowed-tools` and a few others) also works in the Claude apps and the API. Features such as `` !`command` `` injection are specific to Claude Code.
+</Callout>
+
+---
+
+## 4. WHAT: skills and agents side by side
+
+| | Skill | Subagent |
+| --- | --- | --- |
+| **Is** | Know-how or a procedure | A separate worker |
+| **File** | `.claude/skills/<name>/SKILL.md` (a folder) | `.claude/agents/<name>.md` (one file) |
+| **Runs in** | The current conversation | Its own, fresh context window |
+| **Sees your conversation?** | Yes | No, only its task prompt |
+| **Own tools and model?** | Can pre-approve tools; uses the session's model | Yes: its own tools list, model and permissions |
+| **Started by** | Claude (description match) or you (`/name`) | Claude (description match), you by name, or `@`-mention |
+| **What you get back** | Claude's work continues, now following the skill | One final message: the summary |
+| **Cost to keep around** | One description line until used | One description line until used |
+| **Best for** | Conventions, checklists, repeatable procedures | Noisy research, isolated or restricted work, independent review |
+
+### Which one does the job need?
+
+<Diagram id="skill-or-agent" caption="Decide first, then check. The reasons matter more than the labels." />
+
+A rule of thumb: **if the answer is "Claude should know or follow this", write a skill. If the answer is "someone else should do this, somewhere else", create a subagent.** If both are true, use both.
+
+<Callout type="misconception" title="Common misconception">
+"A skill is just a small agent." It isn't. A skill has no context of its own: it changes what the current agent knows and does. Making everything a subagent loses your conversation's context and adds start-up time; making everything a skill floods one context window with work that should have been done elsewhere.
+</Callout>
+
+---
+
+## 5. HOW: combine them
+
+The two building blocks are designed to work together, in two directions.
+
+**An agent that preloads skills.** List skills in a subagent's `skills` field and their full content is injected when it starts. One conventions skill can then serve your main conversation, your test writer and your reviewer:
+
+```markdown
+---
+name: test-writer
+description: Writes and runs unittest tests for a module. Use after new code is added.
+tools: Read, Grep, Glob, Write, Edit, Bash
+model: sonnet
+skills:
+  - project-conventions
+---
+```
+
+**A skill that runs in an agent.** Add `context: fork` to a skill and it runs in a subagent instead of your conversation, with the skill's body as the task. Name the agent type with `agent`, for example the built-in read-only `Explore` agent:
+
+```markdown
+---
+name: deep-research
+description: Researches a question across the codebase
+context: fork
+agent: Explore
+---
+
+Research $ARGUMENTS thoroughly. Return the answer with file references.
+```
+
+| | Who writes the system prompt? | Where does the skill content go? |
+| --- | --- | --- |
+| Agent with `skills: […]` | The agent file | Injected into the agent at startup |
+| Skill with `context: fork` | The chosen agent type | Becomes the subagent's task |
+
+In both cases the subagent starts without your conversation history, so the instructions must stand on their own.
+
+<Callout type="warning" title="Skills and agents in a repository are code you run">
+A project skill's `allowed-tools` can pre-approve commands, and a subagent can be given broad tools. Before you start an agent tool in a repository you didn't write, read its `.claude/` folder the way you would read a script before running it (Lesson 11).
+</Callout>
+
+---
+
+## Exercise: one agent, one skill
+
+Pick a repository you work on, or ProjectTracker.
+
+1. Write **one subagent** file: a name, a description that says when to use it, the smallest tools list that works, a model, and a system prompt that ends with the exact format of its report.
+2. Write **one skill** folder: decide whether it is a reference or a task skill, and who may start it. Give it at least one supporting file.
+3. For each, write one sentence explaining why it is a skill or an agent and not the other.
+
+**Deliverable:** one subagent file and one skill folder for your own project.
+
+<Worksheet id="15-agents-skills" />
+
+## Knowledge check
+
+<Quiz />
+
+## Key takeaway
+
+<Takeaway>
+A skill changes what Claude knows and does in the conversation you are in. A subagent sends work to a separate worker with its own context, tools and model, and brings back only the result. Write the description carefully for both: it is what makes them run.
+</Takeaway>
+
+<NextLesson number={16} teaser="See both at work: a sample repository with two agents and three skills builds, tests, reviews and documents a real feature, and we explain every step of the result." />

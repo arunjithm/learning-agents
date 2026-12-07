@@ -20,7 +20,7 @@ export default function Home() {
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-5 pb-12 pt-10 sm:pb-16 sm:pt-16 lg:grid-cols-[1fr_1.15fr]">
           <div className="min-w-0">
             <div className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--bg-elev)] px-3 py-1 text-xs text-[var(--ink-soft)]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--how)]" /> {lessons.length} lessons · 5 parts · no framework required
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--how)]" /> {lessons.length} lessons · {parts.length} parts · no framework required
             </div>
             <h1 className="mt-5 text-4xl font-bold leading-[1.08] tracking-tight sm:text-6xl">
               Learn how AI agents <span className="bg-gradient-to-r from-[#818cf8] via-[#2dd4bf] to-[#fbbf24] bg-clip-text text-transparent">really work</span>.

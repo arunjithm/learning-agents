@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { DiagramView } from "./diagrams/registry";
 import { diagramIds } from "./diagrams/ids";
 import { Worksheet } from "./Worksheet";
+import { RepoExplorer } from "./RepoExplorer";
 import { lessons, pad, partById } from "@/content/course";
 
 const calloutStyle: Record<string, { label: string; color: string; icon: string }> = {
@@ -101,4 +102,4 @@ function Table(props: React.ComponentProps<"table">) {
   return <div className="table-wrap"><table {...props} /></div>;
 }
 
-export const baseComponents = { Callout, Compare, CompareItem, Diagram, StepThrough, Hero, Takeaway, NextLesson, Worksheet, table: Table };
+export const baseComponents = { Callout, Compare, CompareItem, Diagram, StepThrough, Hero, Takeaway, NextLesson, Worksheet, RepoExplorer, table: Table };
