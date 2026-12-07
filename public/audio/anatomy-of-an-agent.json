@@ -1,0 +1,72 @@
+{
+  "hash": "75ebb7b814b00859",
+  "voice": "af_heart",
+  "duration": 1031.0,
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Introduction",
+      "start": 0.0
+    },
+    {
+      "id": "the-central-question",
+      "title": "The central question",
+      "start": 37.03
+    },
+    {
+      "id": "1-the-six-components",
+      "title": "1 \u00b7 The six components",
+      "start": 87.85
+    },
+    {
+      "id": "2-instructions",
+      "title": "2 \u00b7 Instructions",
+      "start": 158.54
+    },
+    {
+      "id": "3-tools",
+      "title": "3 \u00b7 Tools",
+      "start": 305.92
+    },
+    {
+      "id": "4-memory",
+      "title": "4 \u00b7 Memory",
+      "start": 432.5
+    },
+    {
+      "id": "5-state-the-most-important-distinction-in-this-lesson",
+      "title": "5 \u00b7 State: the most important distinction in this lesson",
+      "start": 553.74
+    },
+    {
+      "id": "6-permissions-and-policies",
+      "title": "6 \u00b7 Permissions and policies",
+      "start": 650.21
+    },
+    {
+      "id": "7-how-do-all-the-components-work-together",
+      "title": "7 \u00b7 HOW do all the components work together?",
+      "start": 754.99
+    },
+    {
+      "id": "8-agent-versus-agent-runtime",
+      "title": "8 \u00b7 Agent versus agent runtime",
+      "start": 799.34
+    },
+    {
+      "id": "exercise-design-a-developer-agent",
+      "title": "Exercise: design a Developer Agent",
+      "start": 863.88
+    },
+    {
+      "id": "knowledge-check",
+      "title": "Knowledge check",
+      "start": 896.59
+    },
+    {
+      "id": "key-takeaway",
+      "title": "Key takeaway",
+      "start": 1003.71
+    }
+  ]
+}

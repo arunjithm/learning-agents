@@ -1,0 +1,7 @@
+{
+  "name": "af_heart",
+  "speed": 1.0,
+  "lang": "en-us",
+  "bitrate": "48k",
+  "_note": "Change the voice or speed here and every lesson is regenerated on the next run. Voices: https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md"
+}
