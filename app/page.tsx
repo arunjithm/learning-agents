@@ -7,7 +7,7 @@ const method = [
   { k: "WHY", d: "Why does this exist? What problem does it solve?", c: "var(--why)" },
   { k: "WHAT", d: "What exactly is it, and how is it different from similar ideas?", c: "var(--what)" },
   { k: "HOW", d: "How does it work inside, and how would you build it?", c: "var(--how)" },
-  { k: "PRACTISE", d: "An exercise and a design deliverable for your own system.", c: "#c084fc" },
+  { k: "PRACTICE", d: "An exercise and a design deliverable for your own system.", c: "#c084fc" },
   { k: "CHECK", d: "A short quiz with explanations for every answer.", c: "#fb7185" },
 ];
 
