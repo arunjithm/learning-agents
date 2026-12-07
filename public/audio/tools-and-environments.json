@@ -1,0 +1,57 @@
+{
+  "hash": "7b147e547957ab59",
+  "voice": "af_heart",
+  "duration": 564.0,
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Introduction",
+      "start": 0.0
+    },
+    {
+      "id": "the-central-question",
+      "title": "The central question",
+      "start": 26.73
+    },
+    {
+      "id": "1-what-tool-calling",
+      "title": "1 \u00b7 WHAT: tool calling",
+      "start": 68.82
+    },
+    {
+      "id": "2-what-tool-categories",
+      "title": "2 \u00b7 WHAT: tool categories",
+      "start": 108.22
+    },
+    {
+      "id": "3-what-tool-contracts",
+      "title": "3 \u00b7 WHAT: tool contracts",
+      "start": 167.87
+    },
+    {
+      "id": "4-how-tool-safety",
+      "title": "4 \u00b7 HOW: tool safety",
+      "start": 238.03
+    },
+    {
+      "id": "5-what-tool-failure-handling",
+      "title": "5 \u00b7 WHAT: tool failure handling",
+      "start": 338.96
+    },
+    {
+      "id": "exercise-build-a-tool-catalogue",
+      "title": "Exercise: build a tool catalogue",
+      "start": 387.98
+    },
+    {
+      "id": "knowledge-check",
+      "title": "Knowledge check",
+      "start": 411.28
+    },
+    {
+      "id": "key-takeaway",
+      "title": "Key takeaway",
+      "start": 538.66
+    }
+  ]
+}

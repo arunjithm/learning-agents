@@ -1,0 +1,52 @@
+{
+  "hash": "cfa8388017bc8359",
+  "voice": "af_heart",
+  "duration": 495.0,
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Introduction",
+      "start": 0.0
+    },
+    {
+      "id": "the-central-question",
+      "title": "The central question",
+      "start": 31.72
+    },
+    {
+      "id": "1-what-five-levels-of-evaluation",
+      "title": "1 \u00b7 WHAT: five levels of evaluation",
+      "start": 80.15
+    },
+    {
+      "id": "2-what-metrics",
+      "title": "2 \u00b7 WHAT: metrics",
+      "start": 129.34
+    },
+    {
+      "id": "3-what-evidence-based-quality-gates",
+      "title": "3 \u00b7 WHAT: evidence-based quality gates",
+      "start": 171.06
+    },
+    {
+      "id": "4-how-build-an-evaluation-dataset",
+      "title": "4 \u00b7 HOW: build an evaluation dataset",
+      "start": 236.74
+    },
+    {
+      "id": "exercise-write-an-evaluation-plan",
+      "title": "Exercise: write an evaluation plan",
+      "start": 323.7
+    },
+    {
+      "id": "knowledge-check",
+      "title": "Knowledge check",
+      "start": 352.36
+    },
+    {
+      "id": "key-takeaway",
+      "title": "Key takeaway",
+      "start": 471.36
+    }
+  ]
+}

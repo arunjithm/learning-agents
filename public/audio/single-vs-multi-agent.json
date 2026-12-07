@@ -1,0 +1,72 @@
+{
+  "hash": "7b3296fb434d391f",
+  "voice": "af_heart",
+  "duration": 898.2,
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Introduction",
+      "start": 0.0
+    },
+    {
+      "id": "the-central-question",
+      "title": "The central question",
+      "start": 38.1
+    },
+    {
+      "id": "1-why-do-we-need-multiple-agents",
+      "title": "1 \u00b7 WHY do we need multiple agents?",
+      "start": 88.85
+    },
+    {
+      "id": "2-what-are-the-two-architectures",
+      "title": "2 \u00b7 WHAT are the two architectures?",
+      "start": 217.36
+    },
+    {
+      "id": "3-what-three-concepts-you-must-not-confuse",
+      "title": "3 \u00b7 WHAT: three concepts you must not confuse",
+      "start": 295.05
+    },
+    {
+      "id": "4-how-do-agents-work-together",
+      "title": "4 \u00b7 HOW do agents work together?",
+      "start": 378.77
+    },
+    {
+      "id": "5-what-delegation-collaboration-and-orchestration",
+      "title": "5 \u00b7 WHAT: delegation, collaboration and orchestration",
+      "start": 455.5
+    },
+    {
+      "id": "6-the-hidden-problem-context-and-shared-state",
+      "title": "6 \u00b7 The hidden problem: context and shared state",
+      "start": 541.12
+    },
+    {
+      "id": "7-when-should-you-use-single-agent-or-multi-agent",
+      "title": "7 \u00b7 When should you use single-agent or multi-agent?",
+      "start": 634.63
+    },
+    {
+      "id": "8-the-architecture-we-are-working-toward",
+      "title": "8 \u00b7 The architecture we are working toward",
+      "start": 699.9
+    },
+    {
+      "id": "exercise-decide-the-split",
+      "title": "Exercise: decide the split",
+      "start": 721.32
+    },
+    {
+      "id": "knowledge-check",
+      "title": "Knowledge check",
+      "start": 756.56
+    },
+    {
+      "id": "key-takeaway",
+      "title": "Key takeaway",
+      "start": 873.07
+    }
+  ]
+}

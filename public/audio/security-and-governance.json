@@ -1,0 +1,52 @@
+{
+  "hash": "c3de7114e78ae27b",
+  "voice": "af_heart",
+  "duration": 506.3,
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Introduction",
+      "start": 0.0
+    },
+    {
+      "id": "the-central-question",
+      "title": "The central question",
+      "start": 27.12
+    },
+    {
+      "id": "1-what-six-risk-categories",
+      "title": "1 \u00b7 WHAT: six risk categories",
+      "start": 63.38
+    },
+    {
+      "id": "2-what-defence-in-depth",
+      "title": "2 \u00b7 WHAT: defence in depth",
+      "start": 195.08
+    },
+    {
+      "id": "3-what-human-in-the-loop-governance",
+      "title": "3 \u00b7 WHAT: human-in-the-loop governance",
+      "start": 228.69
+    },
+    {
+      "id": "4-how-a-policy-matrix",
+      "title": "4 \u00b7 HOW: a policy matrix",
+      "start": 263.91
+    },
+    {
+      "id": "exercise-threat-model-your-system",
+      "title": "Exercise: threat-model your system",
+      "start": 331.92
+    },
+    {
+      "id": "knowledge-check",
+      "title": "Knowledge check",
+      "start": 357.8
+    },
+    {
+      "id": "key-takeaway",
+      "title": "Key takeaway",
+      "start": 484.07
+    }
+  ]
+}
