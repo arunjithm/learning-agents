@@ -40,7 +40,7 @@ function writeValue(key: string, value: number) {
   try { localStorage.setItem(key, String(value)); } catch {}
 }
 
-export default function LessonAudio({ slug, lesson, title, src, duration = 0, sections, speech }: Props) {
+export default function LessonAudio({ slug, lesson, title, src, duration = 0, sections, speech }: Readonly<Props>) {
   const audio = useRef<HTMLAudioElement | null>(null);
   const [open, setOpen] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -198,7 +198,7 @@ export default function LessonAudio({ slug, lesson, title, src, duration = 0, se
       )}
 
       {open && (
-        <div className="audio-bar" role="region" aria-label="Lesson audio player">
+        <section className="audio-bar" aria-label="Lesson audio player">
           <div className="mx-auto flex max-w-6xl items-center gap-2 px-3 py-2 sm:gap-3 sm:px-5">
             <button type="button" className="audio-btn" onClick={() => skip(-15)} aria-label={useSpeech ? "Previous section" : "Back 15 seconds"}>{useSpeech ? "⏮" : "↺15"}</button>
             <button type="button" className="audio-btn audio-play" onClick={toggle} aria-label={playing ? "Pause" : "Play"}>{playing ? "❚❚" : "▶"}</button>
@@ -219,7 +219,7 @@ export default function LessonAudio({ slug, lesson, title, src, duration = 0, se
             <button type="button" className="audio-btn font-mono text-xs" onClick={cycleRate} aria-label="Playback speed">{rate}×</button>
             <button type="button" className="audio-btn" onClick={close} aria-label="Close player">✕</button>
           </div>
-        </div>
+        </section>
       )}
     </>
   );

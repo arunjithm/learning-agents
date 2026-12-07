@@ -14,7 +14,7 @@ How the text becomes narration (`lib/narration.ts`, plain code, no AI):
 Run locally (needs Node 22, Python 3.10+ and ffmpeg):
 
 ```bash
-pip install -r scripts/audio/requirements.txt
+pip install --only-binary :all: --require-hashes -r scripts/audio/requirements.lock
 node scripts/audio/build-scripts.mjs      # MDX -> .audio-build/<slug>.json
 python scripts/audio/generate.py          # regenerate stale lessons only
 python scripts/audio/generate.py --only orchestration

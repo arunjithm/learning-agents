@@ -38,7 +38,7 @@ export function speakable(s: string): string {
 const end = (s: string) => (!s || /[.!?:;]$/.test(s) ? s : `${s}.`);
 
 const attr = (tag: string, name: string) => {
-  const m = new RegExp(`${name}=(?:"([^"]*)"|\\{([^}]*)\\})`).exec(tag);
+  const m = new RegExp(String.raw`${name}=(?:"([^"]*)"|\{([^}]*)\})`).exec(tag);
   return m ? (m[1] ?? m[2]) : undefined;
 };
 
@@ -88,11 +88,7 @@ export function narrate(body: string, meta: Meta): NarrationSection[] {
     const name = /^<\/?([A-Za-z]+)/.exec(t)?.[1] ?? "";
     if (t.startsWith("</")) return;
     switch (name) {
-      case "Callout": {
-        const title = attr(t, "title");
-        if (title) say(title);
-        break;
-      }
+      case "Callout":
       case "CompareItem": {
         const title = attr(t, "title");
         if (title) say(title);
@@ -109,7 +105,8 @@ export function narrate(body: string, meta: Meta): NarrationSection[] {
       case "NextLesson": {
         const n = attr(t, "number");
         const teaser = attr(t, "teaser");
-        say(`Coming up next${n ? `, lesson ${n}` : ""}. ${teaser ?? ""}`);
+        const which = n ? ", lesson " + n : "";
+        say(`Coming up next${which}. ${teaser ?? ""}`);
         break;
       }
       case "Quiz":
@@ -165,7 +162,7 @@ export function narrate(body: string, meta: Meta): NarrationSection[] {
     }
 
     if (/^<[A-Za-z/]/.test(line)) {
-      if (/>$/.test(line)) handleTag(line);
+      if (line.endsWith(">")) handleTag(line);
       else tag = line;
       continue;
     }
