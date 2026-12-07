@@ -40,11 +40,13 @@ export function RepoExplorer() {
   const overlayDir = path.join(root, "finished-overlay");
   const starter = new Set(walk(starterDir));
   const overlay = new Set(walk(overlayDir));
-  const all = Array.from(new Set([...starter, ...overlay])).sort();
+  const all = Array.from(new Set([...starter, ...overlay])).sort((a, b) => a.localeCompare(b));
   const files: RepoFile[] = all.map((p) => {
     const before = starter.has(p) ? fs.readFileSync(path.join(starterDir, p), "utf8") : null;
     const after = overlay.has(p) ? fs.readFileSync(path.join(overlayDir, p), "utf8") : before;
-    const status = !starter.has(p) ? "new" : overlay.has(p) && before !== after ? "changed" : "same";
+    let status: RepoFile["status"] = "same";
+    if (!starter.has(p)) status = "new";
+    else if (overlay.has(p) && before !== after) status = "changed";
     return { path: p, before, after: after ?? "", status, note: notes[p] ?? "" };
   });
   return <div className="not-prose my-8 lg:-mx-16"><RepoExplorerClient files={files} /></div>;

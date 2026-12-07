@@ -17,10 +17,10 @@ for f in src/tracker/*.py; do
   head -n 1 "$f" | grep -q '^"""' || { echo "missing module docstring: $f"; missing=1; }
 done
 for f in src/tracker/*.py; do
-  [ "$(basename "$f")" = "__init__.py" ] && continue
+  [[ "$(basename "$f")" == "__init__.py" ]] && continue
   t="tests/test_$(basename "$f")"
-  [ -f "$t" ] || { echo "no test file for $f (expected $t)"; missing=1; }
+  [[ -f "$t" ]] || { echo "no test file for $f (expected $t)"; missing=1; }
 done
-[ "$missing" -eq 0 ] && echo "ok" || status=1
+if [[ "$missing" -eq 0 ]]; then echo "ok"; else status=1; fi
 
 exit $status

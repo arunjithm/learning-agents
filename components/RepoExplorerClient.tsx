@@ -16,14 +16,20 @@ function buildTree(paths: string[]): Node[] {
       cur = next;
     });
   }
-  const sort = (n: Node[]): Node[] => n.sort((a, b) => (a.children ? 0 : 1) - (b.children ? 0 : 1) || a.name.localeCompare(b.name)).map((x) => (x.children ? { ...x, children: sort(x.children) } : x));
+  const rank = (n: Node) => (n.children ? 0 : 1);
+  const byFolderThenName = (a: Node, b: Node) => rank(a) - rank(b) || a.name.localeCompare(b.name);
+  const sort = (n: Node[]): Node[] => [...n].sort(byFolderThenName).map((x) => (x.children ? { ...x, children: sort(x.children) } : x));
   return sort(root.children!);
 }
 
 const badge = { new: ["new", "var(--how)"], changed: ["changed", "var(--why)"] } as const;
-const kindOf = (p: string) => p.includes("/agents/") ? ["agent", "var(--how)"] : p.includes("/skills/") ? ["skill", "var(--why)"] : null;
+function kindOf(p: string): [string, string] | null {
+  if (p.includes("/agents/")) return ["agent", "var(--how)"];
+  if (p.includes("/skills/")) return ["skill", "var(--why)"];
+  return null;
+}
 
-export default function RepoExplorerClient({ files }: { files: RepoFile[] }) {
+export default function RepoExplorerClient({ files }: Readonly<{ files: RepoFile[] }>) {
   const [after, setAfter] = useState(true);
   const [sel, setSel] = useState(".claude/agents/test-writer.md");
   const [open, setOpen] = useState<Record<string, boolean>>({});
@@ -77,7 +83,7 @@ export default function RepoExplorerClient({ files }: { files: RepoFile[] }) {
             <div className="font-mono text-xs text-[var(--ink-faint)]">{cur.path}</div>
             {cur.note && <div className="mt-0.5 text-sm text-[var(--ink-soft)]">{cur.note}</div>}
           </div>
-          <div role="region" aria-label={`Contents of ${cur.path}`} tabIndex={0} className="max-h-[30rem] overflow-auto whitespace-pre-wrap break-words bg-[var(--code-bg)] p-4 font-mono text-[12.5px] leading-relaxed text-[#dbe2f0]">{text || "(empty file)"}</div>
+          <section aria-label={`Contents of ${cur.path}`} tabIndex={0} className="max-h-[30rem] overflow-auto whitespace-pre-wrap break-words bg-[var(--code-bg)] p-4 font-mono text-[12.5px] leading-relaxed text-[#dbe2f0]">{text || "(empty file)"}</section>
         </div>
       </div>
     </div>

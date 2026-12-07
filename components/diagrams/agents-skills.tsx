@@ -180,7 +180,7 @@ const kindStyle: Record<Kind, { label: string; color: string }> = {
   note: { label: "", color: "var(--ink-faint)" },
 };
 
-function Transcript({ lines, caption }: { lines: Line[]; caption: string }) {
+function Transcript({ lines, caption }: Readonly<{ lines: Line[]; caption: string }>) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { amount: 0.35 });
@@ -190,7 +190,10 @@ function Transcript({ lines, caption }: { lines: Line[]; caption: string }) {
     if (reduce) { setN(lines.length); return; }
     if (!auto || !inView || n >= lines.length) return;
     const k = lines[n]?.[0];
-    const t = setTimeout(() => setN((v) => v + 1), n === 0 ? 400 : k === "out" || k === "ok" || k === "bad" ? 380 : 1000);
+    const isOutput = k === "out" || k === "ok" || k === "bad";
+    let delay = isOutput ? 380 : 1000;
+    if (n === 0) delay = 400;
+    const t = setTimeout(() => setN((v) => v + 1), delay);
     return () => clearTimeout(t);
   }, [n, auto, inView, reduce, lines]);
   return (
@@ -205,7 +208,7 @@ function Transcript({ lines, caption }: { lines: Line[]; caption: string }) {
             const s = kindStyle[k];
             const plain = k === "out" || k === "ok" || k === "bad" || k === "note";
             return (
-              <div key={i} className="reveal flex gap-2">
+              <div key={`${i}:${v.slice(0, 24)}`} className="reveal flex gap-2">
                 <span className="w-14 shrink-0 font-semibold" style={{ color: s.color }}>{s.label}</span>
                 <span className={`min-w-0 whitespace-pre-wrap break-words ${k === "note" ? "italic" : ""}`} style={plain ? { color: k === "out" ? "#9aa6bb" : s.color } : undefined}>{v}</span>
               </div>
@@ -292,7 +295,7 @@ export function ContextLedger() {
   const seen = useInView(ref, { amount: 0.3, once: true });
   const reduce = useReducedMotion();
   const inView = seen || !!reduce;
-  const [hideAgents, setHide] = useState(false);
+  const [hideAgents, setHideAgents] = useState(false);
   return (
     <div ref={ref} className="space-y-5">
       {ledger.map((row, r) => {
@@ -317,8 +320,8 @@ export function ContextLedger() {
           </div>
         );
       })}
-      <label className="flex cursor-pointer items-center gap-2 text-sm">
-        <input type="checkbox" checked={hideAgents} onChange={(e) => setHide(e.target.checked)} />
+      <label htmlFor="ledger-fade" className="flex cursor-pointer items-center gap-2 text-sm">
+        <input id="ledger-fade" type="checkbox" checked={hideAgents} onChange={(e) => setHideAgents(e.target.checked)} />
         Fade the agents&apos; contexts: this is all you are left carrying
       </label>
     </div>
