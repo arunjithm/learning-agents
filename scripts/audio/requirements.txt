@@ -1,0 +1,5 @@
+# Top-level deps. Regenerate the hashed lock after changing this file:
+#   uv pip compile scripts/audio/requirements.txt --generate-hashes --python-version 3.12 --python-platform x86_64-manylinux_2_28 --only-binary :all: -o scripts/audio/requirements.lock
+kokoro-onnx==0.6.1
+soundfile>=0.12
+numpy>=1.26

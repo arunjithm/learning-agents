@@ -1,0 +1,57 @@
+{
+  "hash": "003437cee7364fbe",
+  "voice": "af_heart",
+  "duration": 584.3,
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Introduction",
+      "start": 0.0
+    },
+    {
+      "id": "the-central-question",
+      "title": "The central question",
+      "start": 26.99
+    },
+    {
+      "id": "1-why-build-incrementally",
+      "title": "1 \u00b7 WHY: build incrementally",
+      "start": 52.74
+    },
+    {
+      "id": "2-what-the-capstone-scope",
+      "title": "2 \u00b7 WHAT: the capstone scope",
+      "start": 92.83
+    },
+    {
+      "id": "3-how-seven-implementation-stages",
+      "title": "3 \u00b7 HOW: seven implementation stages",
+      "start": 182.88
+    },
+    {
+      "id": "4-capstone-acceptance-criteria",
+      "title": "4 \u00b7 Capstone acceptance criteria",
+      "start": 313.17
+    },
+    {
+      "id": "5-final-capstone-exercise",
+      "title": "5 \u00b7 Final capstone exercise",
+      "start": 384.82
+    },
+    {
+      "id": "knowledge-check",
+      "title": "Knowledge check",
+      "start": 431.68
+    },
+    {
+      "id": "key-takeaway",
+      "title": "Key takeaway",
+      "start": 549.46
+    },
+    {
+      "id": "where-to-go-next",
+      "title": "Where to go next",
+      "start": 561.97
+    }
+  ]
+}

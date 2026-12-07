@@ -1,0 +1,52 @@
+{
+  "hash": "d3dfb96a8072c732",
+  "voice": "af_heart",
+  "duration": 555.3,
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Introduction",
+      "start": 0.0
+    },
+    {
+      "id": "the-central-question",
+      "title": "The central question",
+      "start": 27.67
+    },
+    {
+      "id": "1-what-the-seven-roles",
+      "title": "1 \u00b7 WHAT: the seven roles",
+      "start": 84.42
+    },
+    {
+      "id": "2-what-who-decides-what-a-raci-matrix",
+      "title": "2 \u00b7 WHAT: who decides what? A RACI matrix",
+      "start": 212.7
+    },
+    {
+      "id": "3-what-traceability",
+      "title": "3 \u00b7 WHAT: traceability",
+      "start": 282.41
+    },
+    {
+      "id": "4-how-the-lifecycle-workflow",
+      "title": "4 \u00b7 HOW: the lifecycle workflow",
+      "start": 349.6
+    },
+    {
+      "id": "exercise-build-your-responsibility-matrix",
+      "title": "Exercise: build your responsibility matrix",
+      "start": 386.08
+    },
+    {
+      "id": "knowledge-check",
+      "title": "Knowledge check",
+      "start": 412.15
+    },
+    {
+      "id": "key-takeaway",
+      "title": "Key takeaway",
+      "start": 533.28
+    }
+  ]
+}

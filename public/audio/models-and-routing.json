@@ -1,0 +1,57 @@
+{
+  "hash": "7114964112f8fec9",
+  "voice": "af_heart",
+  "duration": 500.2,
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Introduction",
+      "start": 0.0
+    },
+    {
+      "id": "the-central-question",
+      "title": "The central question",
+      "start": 26.69
+    },
+    {
+      "id": "1-what-model-selection-dimensions",
+      "title": "1 \u00b7 WHAT: model selection dimensions",
+      "start": 73.28
+    },
+    {
+      "id": "2-what-model-routing",
+      "title": "2 \u00b7 WHAT: model routing",
+      "start": 139.24
+    },
+    {
+      "id": "3-how-the-routing-process",
+      "title": "3 \u00b7 HOW: the routing process",
+      "start": 207.07
+    },
+    {
+      "id": "4-what-fallbacks",
+      "title": "4 \u00b7 WHAT: fallbacks",
+      "start": 241.16
+    },
+    {
+      "id": "5-how-local-versus-hosted-models",
+      "title": "5 \u00b7 HOW: local versus hosted models",
+      "start": 284.89
+    },
+    {
+      "id": "exercise-write-a-routing-policy",
+      "title": "Exercise: write a routing policy",
+      "start": 329.43
+    },
+    {
+      "id": "knowledge-check",
+      "title": "Knowledge check",
+      "start": 356.25
+    },
+    {
+      "id": "key-takeaway",
+      "title": "Key takeaway",
+      "start": 477.17
+    }
+  ]
+}

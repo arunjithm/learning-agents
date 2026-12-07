@@ -200,3 +200,47 @@ main { overflow-x: clip; }
   header, footer, aside, .copy-btn, .swipe-hint, .mobile-menu { display: none !important; }
   body { background: #fff !important; }
 }
+
+/* ---- Lesson audio player ---- */
+.audio-start {
+  display: inline-flex; align-items: center; gap: 0.6rem; margin-top: 1.25rem;
+  border: 1px solid var(--line); border-radius: 999px; padding: 0.45rem 1rem 0.45rem 0.45rem;
+  background: var(--bg-elev); font-size: 0.9rem; color: var(--ink);
+  transition: border-color 0.15s;
+}
+.audio-start:hover { border-color: var(--accent); }
+.audio-start-icon {
+  display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 999px;
+  background: var(--accent); color: #fff; font-size: 0.7rem;
+}
+.audio-anchor { display: inline-block; vertical-align: middle; margin-left: 0.5rem; }
+.audio-section-btn {
+  display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 999px;
+  border: 1px solid var(--line); color: var(--ink-faint); font-size: 0.6rem; font-weight: 400;
+  opacity: 0.55; transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+}
+h2:hover .audio-section-btn, .audio-section-btn:focus-visible { opacity: 1; }
+.audio-section-btn:hover { color: var(--accent); border-color: var(--accent); }
+.audio-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg-elev) 92%, transparent);
+  backdrop-filter: blur(10px);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.audio-btn {
+  display: inline-grid; place-items: center; min-width: 2.25rem; height: 2.25rem; padding: 0 0.4rem;
+  border-radius: 0.6rem; color: var(--ink-soft); font-size: 0.8rem;
+}
+.audio-btn:hover { color: var(--ink); background: var(--bg-soft); }
+.audio-play { background: var(--accent); color: #fff; border-radius: 999px; }
+.audio-play:hover { background: var(--accent); color: #fff; filter: brightness(1.1); }
+.audio-track, .audio-range { margin-top: 0.35rem; width: 100%; height: 4px; border-radius: 999px; background: var(--line); }
+.audio-fill { height: 100%; border-radius: 999px; background: var(--accent); }
+.audio-range {
+  appearance: none; -webkit-appearance: none; cursor: pointer; display: block;
+  background: linear-gradient(to right, var(--accent) var(--p, 0%), var(--line) var(--p, 0%));
+}
+.audio-range::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border-radius: 999px; background: var(--accent); }
+.audio-range::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 999px; background: var(--accent); }
+body:has(.audio-bar) footer { padding-bottom: 4.5rem; }

@@ -13,6 +13,9 @@ import Quiz from "@/components/Quiz";
 import { MarkDone } from "@/components/Worksheet";
 import { ReadingProgress, CodeCopy, OnThisPage } from "@/components/LessonExtras";
 import GithubSlugger from "github-slugger";
+import LessonAudio from "@/components/LessonAudio";
+import { getLessonAudio } from "@/lib/audio";
+import { narrate } from "@/lib/narration";
 
 function outline(src: string) {
   const slugger = new GithubSlugger();
@@ -54,6 +57,9 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
   const ready = availableLessons();
 
   let content: React.ReactNode = null;
+  const audio = getLessonAudio(slug);
+  // Lessons without a generated MP3 yet fall back to the reader's device voice.
+  const speech = !audio && source && data ? narrate(source, data) : undefined;
   const toc = source ? outline(source) : [];
   if (source && data) {
     const fm = data as LessonFrontmatter;
@@ -88,6 +94,13 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
           </h1>
           <p className="mt-4 max-w-3xl text-lg leading-relaxed sm:mt-5 sm:text-xl text-[var(--ink-soft)]">{data?.mainQuestion ?? entry.question}</p>
           {data?.readingTime && <div className="mt-5 text-sm text-[var(--ink-faint)]">{data.readingTime} min read · WHY → WHAT → HOW · exercise · knowledge check</div>}
+          {source && (
+            <div>
+              <LessonAudio slug={slug} lesson={entry.number} title={entry.title}
+                src={audio ? `/audio/${slug}.mp3?v=${audio.hash}` : undefined}
+                duration={audio?.duration} sections={audio?.sections ?? []} speech={speech} />
+            </div>
+          )}
         </div>
       </header>
 

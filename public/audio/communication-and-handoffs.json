@@ -1,0 +1,57 @@
+{
+  "hash": "50cd912c2b7a547b",
+  "voice": "af_heart",
+  "duration": 579.4,
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Introduction",
+      "start": 0.0
+    },
+    {
+      "id": "the-central-question",
+      "title": "The central question",
+      "start": 34.52
+    },
+    {
+      "id": "1-what-communication-versus-handoff",
+      "title": "1 \u00b7 WHAT: communication versus handoff",
+      "start": 88.17
+    },
+    {
+      "id": "2-what-the-task-contract",
+      "title": "2 \u00b7 WHAT: the task contract",
+      "start": 136.93
+    },
+    {
+      "id": "3-what-structured-outputs",
+      "title": "3 \u00b7 WHAT: structured outputs",
+      "start": 215.92
+    },
+    {
+      "id": "4-what-handling-disagreement",
+      "title": "4 \u00b7 WHAT: handling disagreement",
+      "start": 278.12
+    },
+    {
+      "id": "5-how-communication-patterns",
+      "title": "5 \u00b7 HOW: communication patterns",
+      "start": 338.17
+    },
+    {
+      "id": "exercise-design-the-product--architect-handoff",
+      "title": "Exercise: design the Product \u2192 Architect handoff",
+      "start": 401.99
+    },
+    {
+      "id": "knowledge-check",
+      "title": "Knowledge check",
+      "start": 433.45
+    },
+    {
+      "id": "key-takeaway",
+      "title": "Key takeaway",
+      "start": 556.1
+    }
+  ]
+}

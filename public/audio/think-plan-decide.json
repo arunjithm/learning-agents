@@ -1,0 +1,72 @@
+{
+  "hash": "bb4c447361cf0f20",
+  "voice": "af_heart",
+  "duration": 886.8,
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Introduction",
+      "start": 0.0
+    },
+    {
+      "id": "the-central-question",
+      "title": "The central question",
+      "start": 26.8
+    },
+    {
+      "id": "1-why-does-an-agent-need-reasoning-and-planning",
+      "title": "1 \u00b7 WHY does an agent need reasoning and planning?",
+      "start": 74.37
+    },
+    {
+      "id": "2-what-reasoning-versus-planning",
+      "title": "2 \u00b7 WHAT: reasoning versus planning",
+      "start": 113.69
+    },
+    {
+      "id": "3-what-task-decomposition",
+      "title": "3 \u00b7 WHAT: task decomposition",
+      "start": 177.89
+    },
+    {
+      "id": "4-what-four-execution-strategies",
+      "title": "4 \u00b7 WHAT: four execution strategies",
+      "start": 322.85
+    },
+    {
+      "id": "5-comparing-and-combining-the-strategies",
+      "title": "5 \u00b7 Comparing and combining the strategies",
+      "start": 463.26
+    },
+    {
+      "id": "6-why-do-agents-hallucinate-loop-or-make-bad-decisions",
+      "title": "6 \u00b7 WHY do agents hallucinate, loop or make bad decisions?",
+      "start": 515.95
+    },
+    {
+      "id": "7-how-do-we-evaluate-agent-performance",
+      "title": "7 \u00b7 HOW do we evaluate agent performance?",
+      "start": 593.19
+    },
+    {
+      "id": "8-putting-it-together-for-our-project",
+      "title": "8 \u00b7 Putting it together for our project",
+      "start": 667.25
+    },
+    {
+      "id": "exercise-write-a-task-specification",
+      "title": "Exercise: write a task specification",
+      "start": 727.59
+    },
+    {
+      "id": "knowledge-check",
+      "title": "Knowledge check",
+      "start": 759.74
+    },
+    {
+      "id": "key-takeaway",
+      "title": "Key takeaway",
+      "start": 864.0
+    }
+  ]
+}

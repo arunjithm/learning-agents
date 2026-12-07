@@ -1,0 +1,57 @@
+{
+  "hash": "09c1206a37d867aa",
+  "voice": "af_heart",
+  "duration": 1036.7,
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Introduction",
+      "start": 0.0
+    },
+    {
+      "id": "the-central-question",
+      "title": "The central question",
+      "start": 37.52
+    },
+    {
+      "id": "1-why-two-different-problems",
+      "title": "1 \u00b7 WHY: two different problems",
+      "start": 102.82
+    },
+    {
+      "id": "2-how-create-a-subagent",
+      "title": "2 \u00b7 HOW: create a subagent",
+      "start": 183.12
+    },
+    {
+      "id": "3-how-create-a-skill",
+      "title": "3 \u00b7 HOW: create a skill",
+      "start": 412.26
+    },
+    {
+      "id": "4-what-skills-and-agents-side-by-side",
+      "title": "4 \u00b7 WHAT: skills and agents side by side",
+      "start": 618.05
+    },
+    {
+      "id": "5-how-combine-them",
+      "title": "5 \u00b7 HOW: combine them",
+      "start": 724.32
+    },
+    {
+      "id": "exercise-one-agent-one-skill",
+      "title": "Exercise: one agent, one skill",
+      "start": 810.32
+    },
+    {
+      "id": "knowledge-check",
+      "title": "Knowledge check",
+      "start": 849.87
+    },
+    {
+      "id": "key-takeaway",
+      "title": "Key takeaway",
+      "start": 1005.34
+    }
+  ]
+}

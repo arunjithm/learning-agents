@@ -1,0 +1,57 @@
+{
+  "hash": "3a992b100e4162c8",
+  "voice": "af_heart",
+  "duration": 771.6,
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Introduction",
+      "start": 0.0
+    },
+    {
+      "id": "the-central-question",
+      "title": "The central question",
+      "start": 28.23
+    },
+    {
+      "id": "1-what-is-an-orchestrator",
+      "title": "1 \u00b7 WHAT is an orchestrator?",
+      "start": 101.93
+    },
+    {
+      "id": "2-what-the-five-workflow-patterns",
+      "title": "2 \u00b7 WHAT: the five workflow patterns",
+      "start": 196.21
+    },
+    {
+      "id": "3-what-workflow-graphs-and-dependencies",
+      "title": "3 \u00b7 WHAT: workflow graphs and dependencies",
+      "start": 299.7
+    },
+    {
+      "id": "4-what-workflow-state-and-transitions",
+      "title": "4 \u00b7 WHAT: workflow state and transitions",
+      "start": 350.94
+    },
+    {
+      "id": "5-how-reliability-controls",
+      "title": "5 \u00b7 HOW: reliability controls",
+      "start": 446.22
+    },
+    {
+      "id": "exercise-design-a-password-reset-workflow",
+      "title": "Exercise: design a password-reset workflow",
+      "start": 575.31
+    },
+    {
+      "id": "knowledge-check",
+      "title": "Knowledge check",
+      "start": 626.43
+    },
+    {
+      "id": "key-takeaway",
+      "title": "Key takeaway",
+      "start": 746.49
+    }
+  ]
+}

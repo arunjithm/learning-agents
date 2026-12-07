@@ -1,0 +1,57 @@
+{
+  "hash": "1c138fb0f6d3b329",
+  "voice": "af_heart",
+  "duration": 626.0,
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Introduction",
+      "start": 0.0
+    },
+    {
+      "id": "the-central-question",
+      "title": "The central question",
+      "start": 32.64
+    },
+    {
+      "id": "1-why-understand-the-architecture-before-choosing-a-framework",
+      "title": "1 \u00b7 WHY: understand the architecture before choosing a framework",
+      "start": 65.55
+    },
+    {
+      "id": "2-what-the-technology-layers",
+      "title": "2 \u00b7 WHAT: the technology layers",
+      "start": 101.97
+    },
+    {
+      "id": "3-what-framework-evaluation-criteria",
+      "title": "3 \u00b7 WHAT: framework evaluation criteria",
+      "start": 200.34
+    },
+    {
+      "id": "4-what-frameworks-are-not-interchangeable",
+      "title": "4 \u00b7 WHAT: frameworks are not interchangeable",
+      "start": 254.74
+    },
+    {
+      "id": "5-how-the-architecture-decision-process",
+      "title": "5 \u00b7 HOW: the architecture decision process",
+      "start": 376.34
+    },
+    {
+      "id": "exercise-write-an-adr",
+      "title": "Exercise: write an ADR",
+      "start": 445.66
+    },
+    {
+      "id": "knowledge-check",
+      "title": "Knowledge check",
+      "start": 483.5
+    },
+    {
+      "id": "key-takeaway",
+      "title": "Key takeaway",
+      "start": 606.26
+    }
+  ]
+}

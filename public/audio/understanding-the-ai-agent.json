@@ -1,0 +1,57 @@
+{
+  "hash": "114db9f17e96aade",
+  "voice": "af_heart",
+  "duration": 863.1,
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Introduction",
+      "start": 0.0
+    },
+    {
+      "id": "the-central-question",
+      "title": "The central question",
+      "start": 34.22
+    },
+    {
+      "id": "1-the-llm-the-intelligence-engine",
+      "title": "1 \u00b7 The LLM: the intelligence engine",
+      "start": 124.83
+    },
+    {
+      "id": "2-the-ai-assistant-a-usable-product-around-the-model",
+      "title": "2 \u00b7 The AI assistant: a usable product around the model",
+      "start": 226.98
+    },
+    {
+      "id": "3-the-ai-agent-working-toward-a-goal",
+      "title": "3 \u00b7 The AI agent: working toward a goal",
+      "start": 294.34
+    },
+    {
+      "id": "4-what-makes-an-agent-autonomous",
+      "title": "4 \u00b7 What makes an agent autonomous?",
+      "start": 476.5
+    },
+    {
+      "id": "5-the-anatomy-of-an-agent-preview",
+      "title": "5 \u00b7 The anatomy of an agent (preview)",
+      "start": 583.3
+    },
+    {
+      "id": "exercise-spot-the-components",
+      "title": "Exercise: spot the components",
+      "start": 669.66
+    },
+    {
+      "id": "knowledge-check",
+      "title": "Knowledge check",
+      "start": 711.41
+    },
+    {
+      "id": "key-takeaway",
+      "title": "Key takeaway",
+      "start": 838.13
+    }
+  ]
+}

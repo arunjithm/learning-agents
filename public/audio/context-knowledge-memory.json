@@ -1,0 +1,57 @@
+{
+  "hash": "f098f3d62a07ed76",
+  "voice": "af_heart",
+  "duration": 572.0,
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Introduction",
+      "start": 0.0
+    },
+    {
+      "id": "the-central-question",
+      "title": "The central question",
+      "start": 33.47
+    },
+    {
+      "id": "1-what-the-different-forms-of-context",
+      "title": "1 \u00b7 WHAT: the different forms of context",
+      "start": 86.1
+    },
+    {
+      "id": "2-what-context-windows",
+      "title": "2 \u00b7 WHAT: context windows",
+      "start": 158.07
+    },
+    {
+      "id": "3-what-retrieval-augmented-generation-rag",
+      "title": "3 \u00b7 WHAT: Retrieval-Augmented Generation (RAG)",
+      "start": 203.36
+    },
+    {
+      "id": "4-what-source-of-truth-and-versioning",
+      "title": "4 \u00b7 WHAT: source of truth and versioning",
+      "start": 301.48
+    },
+    {
+      "id": "5-how-a-recommended-knowledge-structure",
+      "title": "5 \u00b7 HOW: a recommended knowledge structure",
+      "start": 353.91
+    },
+    {
+      "id": "exercise-map-your-project-knowledge",
+      "title": "Exercise: map your project knowledge",
+      "start": 379.9
+    },
+    {
+      "id": "knowledge-check",
+      "title": "Knowledge check",
+      "start": 410.32
+    },
+    {
+      "id": "key-takeaway",
+      "title": "Key takeaway",
+      "start": 547.59
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "hash": "eed584762d596f35",
+  "voice": "af_heart",
+  "duration": 909.6,
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Introduction",
+      "start": 0.0
+    },
+    {
+      "id": "the-central-question",
+      "title": "The central question",
+      "start": 35.69
+    },
+    {
+      "id": "1-what-the-repository",
+      "title": "1 \u00b7 WHAT: the repository",
+      "start": 84.69
+    },
+    {
+      "id": "2-how-set-up",
+      "title": "2 \u00b7 HOW: set up",
+      "start": 245.05
+    },
+    {
+      "id": "3-how-the-walkthrough",
+      "title": "3 \u00b7 HOW: the walkthrough",
+      "start": 285.15
+    },
+    {
+      "id": "4-what-the-result-explained",
+      "title": "4 \u00b7 WHAT: the result, explained",
+      "start": 523.4
+    },
+    {
+      "id": "5-how-make-it-your-own",
+      "title": "5 \u00b7 HOW: make it your own",
+      "start": 660.39
+    },
+    {
+      "id": "exercise-run-it-then-extend-it",
+      "title": "Exercise: run it, then extend it",
+      "start": 701.12
+    },
+    {
+      "id": "knowledge-check",
+      "title": "Knowledge check",
+      "start": 732.86
+    },
+    {
+      "id": "key-takeaway",
+      "title": "Key takeaway",
+      "start": 878.24
+    },
+    {
+      "id": "where-to-go-next",
+      "title": "Where to go next",
+      "start": 900.47
+    }
+  ]
+}
