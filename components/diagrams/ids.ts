@@ -6,4 +6,5 @@ export const diagramIds = [
   "single-vs-multi", "exploded-agent", "decomposition-tree", "telephone-game", "version-drift", "sandbox", "sdlc-swimlane", "gate-pipeline", "injection-demo", "model-router", "architecture-hero", "capstone-hero",
   "agents-vs-skills", "subagent-delegation", "skill-loading", "skill-or-agent", "sample-run",
   "transcript-step1", "transcript-step2", "transcript-step3", "transcript-step4", "transcript-step5", "transcript-step6", "context-ledger",
+  "cost-guard", "loop-cost-meter", "cost-defence-layers", "loop-signals",
 ];

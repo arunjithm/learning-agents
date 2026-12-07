@@ -1,0 +1,57 @@
+{
+  "hash": "af39c33fe750f83c",
+  "voice": "af_heart",
+  "duration": 852.0,
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Introduction",
+      "start": 0.0
+    },
+    {
+      "id": "the-question",
+      "title": "The question",
+      "start": 37.61
+    },
+    {
+      "id": "1-why-a-loop-costs-more-than-it-looks",
+      "title": "1 \u00b7 WHY: a loop costs more than it looks",
+      "start": 95.24
+    },
+    {
+      "id": "2-why-what-makes-agents-loop",
+      "title": "2 \u00b7 WHY: what makes agents loop",
+      "start": 167.79
+    },
+    {
+      "id": "3-how-six-layers-of-defence",
+      "title": "3 \u00b7 HOW: six layers of defence",
+      "start": 237.93
+    },
+    {
+      "id": "4-how-a-budget-guard-in-code",
+      "title": "4 \u00b7 HOW: a budget guard in code",
+      "start": 582.12
+    },
+    {
+      "id": "exercise-set-the-limits-for-your-system",
+      "title": "Exercise: set the limits for your system",
+      "start": 639.72
+    },
+    {
+      "id": "knowledge-check",
+      "title": "Knowledge check",
+      "start": 686.99
+    },
+    {
+      "id": "key-takeaway",
+      "title": "Key takeaway",
+      "start": 824.28
+    },
+    {
+      "id": "where-to-go-next",
+      "title": "Where to go next",
+      "start": 840.61
+    }
+  ]
+}

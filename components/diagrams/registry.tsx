@@ -6,6 +6,7 @@ import { LadderHero, Tokenisation, AssistantFlow, AgentLoop, AutonomyDial, Anato
 import { SingleVsMulti, ExplodedAgent, DecompositionTree, TelephoneGame, VersionDrift, Sandbox, SdlcSwimlane, GatePipeline, InjectionDemo, ModelRouter, ArchitectureHero, CapstoneHero } from "./heroes";
 import { MultiAgentArchitecture, ThreePatterns, ContextDrift, MemoryVsState, PermissionLadder, ExecutionLoop, ReactTerminal, EvalScorecard, DisagreementFlow, CommPatterns, ContextWindow, ArtefactLifecycle, ToolRoundtrip, MetricsDashboard, CostTradeoff, FallbackChain } from "./inline";
 import { AgentsVsSkillsHero, SubagentDelegation, SkillLoading, SkillOrAgent, SampleRunHero, TranscriptStep1, TranscriptStep2, TranscriptStep3, TranscriptStep4, TranscriptStep5, TranscriptStep6, ContextLedger } from "./agents-skills";
+import { CostGuardHero, LoopCostMeter, CostDefenceLayers, LoopSignals } from "./cost-control";
 import { OrchestraHero, PatternGallery, WorkflowGraph, StateMachine, FailureRouter } from "./lesson05";
 
 export const diagrams: Record<string, ComponentType> = {
@@ -54,6 +55,10 @@ export const diagrams: Record<string, ComponentType> = {
   "skill-loading": SkillLoading,
   "skill-or-agent": SkillOrAgent,
   "sample-run": SampleRunHero,
+  "cost-guard": CostGuardHero,
+  "loop-cost-meter": LoopCostMeter,
+  "cost-defence-layers": CostDefenceLayers,
+  "loop-signals": LoopSignals,
   "transcript-step1": TranscriptStep1,
   "transcript-step2": TranscriptStep2,
   "transcript-step3": TranscriptStep3,

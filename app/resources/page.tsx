@@ -11,6 +11,7 @@ const samples = [
   { file: "tiny_evals.py", lesson: 10, what: "An eval runner with test cases, expected behaviour and hard gates." },
   { file: "policy_gate.py", lesson: 11, what: "A policy check outside the model: allow, ask for approval, or deny." },
   { file: "router.py", lesson: 12, what: "A rule-based model router with sensitivity rules and a fallback." },
+  { file: "budget_guard.py", lesson: 17, what: "A run guard that stops a looping agent on step count, time, dollars or repeated tool calls." },
 ];
 
 export default function Resources() {
