@@ -1,0 +1,255 @@
+---
+number: 17
+slug: controlling-agent-costs
+part: operations
+title: Controlling Cost When Agents Loop
+mainQuestion: How do you stop a looping agent from running up the bill?
+readingTime: 15
+status: draft
+objectives:
+  - Explain why a looping agent's cost grows faster than its number of steps.
+  - Name the common causes of agent loops in real systems.
+  - Put hard stop conditions and a per-run dollar budget around any agent loop.
+  - Detect loops early, from repeated calls, repeated errors and ping-pong between agents.
+  - Make each step cheaper with routing, prompt caching and smaller context.
+  - Monitor cost per run and alert on spikes before the invoice arrives.
+quiz:
+  - q: Why does a looping agent's cost grow faster than its number of steps?
+    options: ["Providers charge more for later calls", "Each step re-sends the whole conversation, which keeps getting longer", "Output tokens get more expensive over time"]
+    answer: 1
+    explain: Every model call pays for the full context again. The context grows each lap, so each lap costs more than the one before.
+  - q: An agent has called run_tests with the same arguments three times and got the same error. What should the guard do?
+    options: ["Let it keep trying; the fourth time might work", "Switch to a bigger model and retry", "Stop the run and hand over, with the log and the error"]
+    answer: 2
+    explain: The same call with the same result is no progress. A bigger model won't start the database. Stop and escalate.
+  - q: Which control stops a run in the unit you actually care about?
+    options: ["A step cap", "A per-run dollar budget", "A wall-clock timeout"]
+    answer: 1
+    explain: Step caps and timeouts are useful backstops, but a dollar budget measures spend directly, whatever the step count.
+  - q: "Your SDK retries 3 times, your agent retries a tool 3 times, and your orchestrator retries the agent 3 times. What's the worst case for one failing call?"
+    options: ["3 attempts", "9 attempts", "27 attempts"]
+    answer: 2
+    explain: Retries multiply across layers, 3 × 3 × 3. Decide which single layer owns retries for each kind of failure.
+  - q: What makes prompt caching work well in an agent loop?
+    options: ["Putting the timestamp at the start of the system prompt", "Keeping a stable prefix (instructions, tool definitions, documents) and appending new turns after it", "Shuffling tool definitions each call"]
+    answer: 1
+    explain: Caches match on an identical prefix. Anything that changes early in the prompt, such as a timestamp, breaks the cache for everything after it.
+---
+
+<Hero diagram="cost-guard" />
+
+## The question
+
+A reader asked: *"How do you handle the cost spikes when agents loop?"*
+
+It's the right question to ask, because it's the failure that hurts most in production. A chatbot that gives a bad answer costs you one bad answer. An agent that gets stuck keeps calling the model, and every call is billed. Nobody is watching it at 3 a.m.
+
+The short answer: **you don't trust the agent to stop itself. You put limits around the loop that the agent cannot argue with**, you notice loops early, you make every step cheaper, and you watch spend across all runs.
+
+<Callout type="analogy" title="An analogy to carry through the lesson">
+A taxi meter keeps running whether the driver is making progress or circling the block. You wouldn't fix that by asking the driver nicely. You'd agree a fixed fare, watch the map for the same street twice, and have the dispatcher call when a trip runs long. Agent cost control is the same three ideas: a cap, loop spotting, and someone watching.
+</Callout>
+
+---
+
+## 1. WHY: a loop costs more than it looks
+
+Remember the agent loop from Lesson 1: the model reasons, calls a tool, sees the result, and goes round again. The model has no memory between calls, so **every lap re-sends the whole conversation**: instructions, tool definitions, the task, and every tool result so far.
+
+So each lap is more expensive than the last. If a run starts with 12,000 tokens and each tool result adds 4,000, step 40 sends about 168,000 tokens. Total cost grows roughly with the *square* of the number of steps, not in a straight line. Ten extra steps at the end of a long run cost far more than ten steps at the start.
+
+Try it. Drag the slider and turn the controls on and off.
+
+<Diagram id="loop-cost-meter" caption="Total spend by step for one run. The curve bends upward because each step re-sends a larger context. Illustrative prices." />
+
+Three things to notice:
+
+- A run that should take 8 steps but loops to 40 doesn't cost 5 times as much. It costs much more.
+- **Trimming tool output** flattens the curve, because the context grows more slowly.
+- **Caching** cuts the price of the repeated part, and a **step cap** simply ends the run.
+
+---
+
+## 2. WHY: what makes agents loop
+
+Loops are rarely random. These are the usual causes:
+
+| Cause | What it looks like |
+| --- | --- |
+| A tool that keeps failing | The database is down; the agent reruns the tests, reads the error, reruns the tests. |
+| No clear "done" | "Improve this code" has no finish line, so the agent keeps improving. |
+| Agents bouncing work | The Reviewer rejects, the Developer resubmits the same fix, the Reviewer rejects again. |
+| Huge tool output | A log file or full test trace floods the context, and the important line gets lost. |
+| Retries stacking up | The SDK, the agent and the orchestrator each retry 3 times: 3 × 3 × 3 = 27 attempts. |
+| Fan-out | An agent starts subagents, which start subagents, each with its own loop. |
+
+<Callout type="misconception" title="Common misconception">
+"A smarter model won't loop." Better models loop less, but no model can fix a missing database, an unclear goal or a reviewer whose rules contradict the developer's. Many loops are design problems, not intelligence problems, so the fix belongs in the system around the model.
+</Callout>
+
+---
+
+## 3. HOW: six layers of defence
+
+No single control is enough. Layer them, so whatever one misses, the next one catches.
+
+<Diagram id="cost-defence-layers" caption="Six layers, from limits on each run to monitoring across all runs." />
+
+### Layer 1: stop conditions on every run
+
+Every loop needs limits it cannot talk its way past:
+
+- **A maximum number of steps (turns).** Pick a cap from real data: if healthy runs finish in 5 to 12 steps, a cap of 25 leaves room without allowing 200.
+- **A wall-clock timeout** for the whole run, and a shorter one for each tool call.
+- **A per-tool call limit**, for tools that are slow or expensive, such as a web search or a full test suite.
+- **A clear definition of done**, written into the task: "stop when all tests in `tests/api` pass, or after one full attempt at each failing test".
+
+Most agent frameworks have a setting for the first one. For example, the Claude Agent SDK has `max_turns`, LangGraph has a `recursion_limit` on each run, and the OpenAI Agents SDK has `max_turns`. Check your framework's default rather than assuming one, and set it explicitly.
+
+### Layer 2: a budget for each run, in dollars
+
+Step caps are crude: 25 cheap steps and 25 steps with a 150,000-token context are very different bills. So also give each run a **budget in tokens and dollars**, and check it **before** every model call, not after the run.
+
+- Before a call, estimate its cost from the context size and refuse it if it would go over.
+- After a call, add the real cost from the usage numbers the API returns.
+- Warn at about 80%, and stop at 100%.
+
+Some SDKs do this for you. The Claude Agent SDK has a `max_budget_usd` option that ends the run once estimated spend reaches the cap. Its documentation notes the check happens after each response arrives, so a run can go over by up to one response; **leave headroom** when you set the number.
+
+Add budgets at more than one level, too: per run, per user per day, and per project per month. As a last backstop, set the spend limits and usage alerts most provider consoles offer.
+
+<Callout type="principle" title="Principle">
+A limit the model can see in its prompt is a suggestion. A limit enforced in your code, outside the model, is a control.
+</Callout>
+
+### Layer 3: notice loops early
+
+A budget stops a loop eventually. Loop detection stops it in 3 steps instead of 30. Watch for three signals:
+
+<Diagram id="loop-signals" caption="Three loop signals, each counted by the code around the agent, not by the model." />
+
+1. **The same tool call again.** Hash the tool name and its arguments; if the same hash appears 3 times, the agent is not making progress.
+2. **The same error again.** Different calls that end in the same error mean the agent is not getting closer.
+3. **Ping-pong between agents.** Count how many times one artefact has gone back and forth between two agents, and stop at a set number of round trips (Lesson 5's retry limit).
+
+When a signal trips, **don't just retry with a bigger model.** As Lesson 12 says, a stronger model given an impossible or unclear task produces a more expensive wrong answer. Stop, save the state, and hand over with the evidence.
+
+### Layer 4: circuit breakers on tools and providers
+
+If a tool or a model provider starts failing, every running agent will retry it. A **circuit breaker** counts recent failures, and after a threshold it "opens": calls fail fast for a cool-down period instead of being attempted. That turns one outage into one clear error, not a thousand paid retries.
+
+Also decide **which single layer owns retries** for each kind of failure, so retries don't multiply.
+
+### Layer 5: make every step cheaper
+
+These don't stop loops, but they lower the cost of every lap, looping or not:
+
+- **Route by task.** Use the cheapest model that meets the quality bar (Lesson 12). Classifying, summarising and checking can often use a small model.
+- **Prompt caching.** Providers can reuse the processed start of a prompt that repeats. Put the stable parts first (instructions, tool definitions, reference documents) and append new turns after them. Anything that changes near the start, like a timestamp, breaks the cache.
+- **Trim tool output.** Return the failing test and its error, not 300 lines of trace. Cap the size of every tool result.
+- **Summarise or prune old context** in long runs, keeping decisions and dropping raw output.
+- **Use batch processing** for work that doesn't need an answer right away, such as overnight evaluations.
+
+What these are worth, as of December 2026 (always check current pricing pages):
+
+| Feature | Anthropic (Claude) | OpenAI |
+| --- | --- | --- |
+| Prompt caching | You mark what to cache. Cache reads cost 0.1× the normal input price; writes cost 1.25× (5-minute cache) or 2× (1-hour cache). | On by default for supported models. Cached input is discounted by up to 90% or more, depending on the model; newer models also charge more for cache writes. |
+| Batch processing | 50% off input and output tokens. | A batch discount is also offered. |
+
+### Layer 6: watch spend across all runs
+
+Each run's guard only sees its own run. To catch the rest:
+
+- **Record cost per run** with the run's ID, the task type, the agent and the model, so you can ask "which agent is expensive?" (Lesson 10's metrics).
+- **Alert on anomalies**, such as a run costing more than 3 times the usual for its task type, or hourly spend jumping.
+- **Have a kill switch**: one setting that pauses new runs of an agent without a deploy.
+- **Review the expensive runs** each week. Most loops point to a fixable cause: a flaky tool, a vague task, a contradictory review rule.
+
+---
+
+## 4. HOW: a budget guard in code
+
+Here is the guard from the diagram at the top, as a small class. It sits between the loop and the model, and checks four limits: steps, time, dollars, and repeated tool calls.
+
+```python title="budget_guard.py (core)"
+class RunGuard:
+    max_steps = 25
+    max_usd = 0.50
+    max_seconds = 120.0
+    max_repeats = 3          # same tool + same arguments = a loop
+
+    def before_step(self, estimated_usd=0.0):
+        if self.steps >= self.max_steps:
+            raise StopRun("max_steps", f"{self.steps} steps used")
+        if time.monotonic() - self.started > self.max_seconds:
+            raise StopRun("timeout", f"over {self.max_seconds:.0f}s")
+        if self.spent_usd + estimated_usd > self.max_usd:
+            raise StopRun("budget", f"${self.spent_usd:.4f} spent, cap ${self.max_usd:.2f}")
+        self.steps += 1
+
+    def record_usage(self, model, input_tokens, cached_tokens, output_tokens):
+        p = PRICES[model]
+        fresh = input_tokens - cached_tokens
+        cost = (fresh * p["input"] + cached_tokens * p["cached_input"]
+                + output_tokens * p["output"]) / 1_000_000
+        self.spent_usd += cost
+
+    def check_tool_call(self, name, args):
+        key = hashlib.sha256(f"{name}:{json.dumps(args, sort_keys=True)}".encode()).hexdigest()
+        self.seen_calls[key] = self.seen_calls.get(key, 0) + 1
+        if self.seen_calls[key] >= self.max_repeats:
+            raise StopRun("loop", f"{name}({args}) requested {self.seen_calls[key]} times")
+```
+
+The full file runs offline with a scripted agent that keeps rerunning a failing test. Download it from the [code samples](/resources) page and run `python3 budget_guard.py`:
+
+```text title="output"
+Loop detection on (stops on the 3rd identical call):
+step 1:  12000 tokens in, $0.0700 (total $0.0700)
+step 2:  13544 tokens in, $0.0290 (total $0.0990)
+step 3:  15088 tokens in, $0.0311 (total $0.1301)
+{'status': 'stopped', 'reason': 'loop', ... 'next': "hand to a human with the log; don't retry the same plan"}
+
+Loop detection off, so the dollar cap has to catch it:
+...
+{'status': 'stopped', 'reason': 'budget', 'detail': 'budget: $0.1634 spent, next call ~$0.0909, cap $0.25', ...}
+```
+
+Notice three things:
+
+- Steps 2 and 3 cost less than step 1 even though the context is bigger, because most of the prompt was a **cache read**.
+- The guard **estimates before** each call and refuses the one that would break the cap, rather than finding out afterwards.
+- A stopped run returns a **reason and a next step**, not just an exception. Stopping well is part of the design: save the state, keep the log, and give a human what they need to decide.
+
+---
+
+## Exercise: set the limits for your system
+
+Take ProjectTracker's agents from earlier lessons (or your own system) and write a cost-control policy. For each agent, specify:
+
+- a step cap and a timeout, based on how many steps a healthy run takes;
+- a per-run dollar budget, and the daily and monthly budgets above it;
+- the loop signals you will watch, and the threshold for each;
+- which layer owns retries for tool failures, model errors and review rejections;
+- what a stopped run hands over, and to whom;
+- one change that would make each step cheaper (routing, caching or trimming);
+- the alert that would wake you, and the kill switch that would stop new runs.
+
+**Deliverable:** a one-page cost-control policy, and the guard settings for each agent.
+
+<Worksheet id="17-cost-guard" />
+
+## Knowledge check
+
+<Quiz />
+
+## Key takeaway
+
+<Takeaway>
+Don't trust an agent to stop itself. Enforce step, time and dollar limits in code, stop on repeated calls and errors, make each step cheaper, and watch cost per run so the spike shows up on a dashboard before it shows up on the invoice.
+</Takeaway>
+
+## Where to go next
+
+Head to [your progress](/progress) to see your deliverables in one place, or download `budget_guard.py` from the [code samples](/resources) page and drop it into your own agent loop.
