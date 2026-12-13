@@ -1,0 +1,287 @@
+---
+number: 19
+slug: claude-platform-foundations
+part: fde
+title: Claude Platform and Model Foundations
+mainQuestion: Which entry point, features, model and context should a Claude solution start with?
+readingTime: 20
+status: draft
+objectives:
+  - Make the four decisions that set the quality ceiling of a Claude solution before the first prompt (entry point, capability features, model, context).
+  - Compare the Haiku, Sonnet and Opus model families by quality, speed and cost, and match one to a task.
+  - Explain the agent loop on the Claude API, and write a minimal tool-using loop.
+  - Choose the right way to manage context across a long session or many sessions.
+quiz:
+  - q: A customer wants 40 contracts a quarter reviewed by a finance team who don't write code. Which entry point fits first?
+    options: ["A custom API integration", "The Claude app with a Project holding the review playbook", "A scheduled Claude Code job"]
+    answer: 1
+    explain: Low volume, non-technical users and high-stakes review fit the Claude app. Build on the API only when volume or integration demands it.
+  - q: What should you do first when choosing a model for a high-volume task?
+    options: ["Always use the largest model", "Build a small eval from real examples, then pick the cheapest model that meets the bar", "Use the newest model because it is newest"]
+    answer: 1
+    explain: Model choice is a measurement. Start from the quality bar on the customer's data, then trade down for speed and cost.
+  - q: In the API agent loop, who actually runs a custom tool like lookup_order?
+    options: ["Claude, on Anthropic's servers", "Your application code", "The customer's browser"]
+    answer: 1
+    explain: Claude returns a tool_use block with arguments. Your code runs the function and sends back a tool_result.
+  - q: "What does stop_reason: end_turn tell your loop?"
+    options: ["Claude needs a tool", "Claude has finished its answer, so the loop can stop", "The token limit was reached"]
+    answer: 1
+    explain: end_turn means a complete answer. tool_use means run a tool; max_tokens means the answer was cut off.
+  - q: Why put long, stable instructions and documents at the start of every request?
+    options: ["The model reads the start more carefully", "So prompt caching can reuse that identical prefix, cutting cost and latency", "The API requires it"]
+    answer: 1
+    explain: Caching matches identical prefixes. Stable content first, changing content last.
+---
+
+<Hero diagram="api-agent-loop" />
+
+## The question
+
+A customer says: *"We want to use Claude for X."* Before anyone writes a prompt, four choices decide how good the result can possibly be: **where** people use Claude, **which features** are on, **which model** runs, and **what context** it sees. Get those wrong and no prompt will rescue it.
+
+This lesson covers *Claude Platform & Model Foundations*, *Choosing the right Claude model* and *Claude Platform 101*. The first two have no public syllabus, so the decision framework here follows their published descriptions, written up in our own words.
+
+<Callout type="analogy" title="An analogy">
+Before cooking, a chef picks the kitchen (home stove or restaurant line), the equipment (oven, grill), the cook (apprentice or head chef) and the ingredients on the counter. The recipe (the prompt) comes last, and it can only be as good as those four choices allow.
+</Callout>
+
+---
+
+## 1. WHY: four decisions before the first prompt
+
+Pick a customer task and make the four decisions yourself, then compare with ours.
+
+<Diagram id="four-decisions" caption="Four customer tasks, and the entry point, features, model and context each one needs." />
+
+<Levels title="The four decisions">
+<Level name="beginner">
+
+1. **Entry point: where will people use Claude?** In the Claude app (web, desktop, mobile), inside a coding tool (Claude Code), or built into another product through the API.
+2. **Capability features: what can it use?** For example: reading uploaded files, searching the web, connecting to other apps, running code, or thinking longer before answering.
+3. **Model: which "brain"?** Bigger models are smarter but slower and cost more. Smaller ones are fast and cheap.
+4. **Context: what does it know right now?** The documents, instructions and conversation it can see. If something isn't in the context, Claude doesn't know it.
+
+Most disappointing results trace back to one of these. "It gave a wrong answer about our policy" is usually decision 4: the policy wasn't in the context.
+
+</Level>
+<Level name="intermediate">
+
+A practical way to make each decision:
+
+| Decision | Options | Choose by |
+| --- | --- | --- |
+| Entry point | Claude app (with Projects, connectors), Claude Code, Claude API / Developer Platform, cloud platforms (Amazon Bedrock, Google Cloud Vertex AI, Microsoft Foundry) | Who the users are, volume, whether it must live inside another system, where the customer's data and contracts already are |
+| Capability features | Tools (yours, web search, web fetch, code execution), MCP connectors, file uploads and Files API, citations, structured outputs, extended (adaptive) thinking, prompt caching, batch processing | What the task needs to *do* and *produce*, not what's impressive |
+| Model | Haiku (fast, cheap), Sonnet (balanced), Opus (most capable in the Opus line), plus Anthropic's top-tier models | Quality bar on the customer's eval, then latency and cost at real volume |
+| Context | System prompt, Project knowledge, retrieved documents, MCP resources, memory, conversation history | What's needed for *this* step; keep stable parts stable so they cache |
+
+Rule of thumb for FDEs: **start in the simplest entry point that meets the need.** Many "we need an integration" requests are proven first in the Claude app with a Project and a connector, then moved to the API once the workflow and the eval are stable.
+
+</Level>
+<Level name="expert">
+
+These decisions interact, so make them together and write them down as an architecture decision record:
+
+- **Entry point constrains features.** Not every feature is available on every platform or cloud at the same time. If the customer must run on a specific cloud for procurement or data-residency reasons, check feature availability there *before* promising a design.
+- **Model constrains cost structure.** Model choice changes the per-token price, the effort settings available and caching economics (caches are model-specific, so a multi-model cascade gives up some cache reuse). Measure cost per *completed task*, not per request.
+- **Context strategy constrains quality and latency.** Large windows tempt you to send everything. Better: a stable, cached prefix (instructions, tool definitions, reference docs), then retrieval or MCP resources for what this request needs, then the user's turn.
+- **Thinking and effort are a dial, not a switch.** Current models think adaptively; you tune depth with an effort setting. Run an effort sweep on your eval: routine, high-volume routes often hold quality at low effort, while long agentic coding repays high effort.
+
+Revisit the record when models change. A design that needed Opus last year may meet the bar on Sonnet or Haiku today.
+
+</Level>
+</Levels>
+
+---
+
+## 2. WHAT: choosing the right model
+
+<Levels title="Model families">
+<Level name="beginner">
+
+Claude comes in families, a bit like small, medium and large:
+
+- **Haiku:** the quick one. Great for simple, high-volume jobs like sorting emails or pulling out a few fields.
+- **Sonnet:** the all-rounder. Strong at most work, including coding, at a moderate price.
+- **Opus:** the deep thinker. Best for hard reasoning, long tasks and work where mistakes are expensive.
+
+You don't have to guess. Try the same task on two models with ten real examples, and see whether the cheaper one is good enough.
+
+</Level>
+<Level name="intermediate">
+
+A simple selection process you can run in a day:
+
+1. Collect 20 to 50 real examples with the answer an expert would accept.
+2. Run them on a capable model to set the **quality ceiling**.
+3. Run them on the next cheaper model. If it meets the agreed bar, keep stepping down.
+4. Check **latency** (does a person wait for this?) and **volume** (what does a month cost?).
+5. Consider **routing**: a small model handles the easy majority and escalates unclear cases.
+
+| Task | Good starting point |
+| --- | --- |
+| Classifying or extracting from many short items | Haiku, escalate unclear items |
+| Customer-facing chat with tools | Sonnet |
+| Complex agentic coding, long research, high-stakes analysis | Opus (or Anthropic's top tier) |
+
+Model names and prices change often. Check Anthropic's models overview and pricing pages when you write the proposal, and put the date in it.
+
+</Level>
+<Level name="expert">
+
+Expert-level model selection is about **portfolio and change management**:
+
+- **One model at lower effort vs. a cascade.** Before building a multi-model router, measure the most capable model at lower effort. On recent models, lower effort often matches older models at higher effort, and one model keeps one cache namespace.
+- **Pin and re-evaluate.** Pin exact model IDs in production, keep the eval suite in CI, and re-run it before adopting a new model. New models can change behaviour (verbosity, tool-use style, how literally they follow instructions), not just quality.
+- **Watch the API surface.** Newer models sometimes change request parameters, for example how thinking is configured or which tool-choice options are allowed. Treat a model upgrade as a small migration with a checklist, not a string swap.
+- **Rate limits and capacity** are part of the choice: a model that's perfect but throttled at the customer's peak hour isn't.
+
+</Level>
+</Levels>
+
+---
+
+## 3. HOW: building on the Claude API
+
+*Claude Platform 101* takes developers from a first API call to agents. The core idea is the loop at the top of this page.
+
+<Levels title="From one call to an agent">
+<Level name="beginner">
+
+The **API** is how a program talks to Claude. Your program sends a message; Claude sends a reply. That's a single call.
+
+An **agent** is that call in a loop, with **tools**. A tool is something your program can do, like "look up an order". Claude can't press buttons itself; instead it replies, in effect, *"please run look up order 1234"*. Your program runs it, sends back the result, and Claude continues. When Claude has what it needs, it gives the final answer.
+
+So: Claude decides *what* to do; your program does it and stays in control.
+
+</Level>
+<Level name="intermediate">
+
+A minimal tool-using loop in Python with the official SDK. The model ID is the one current as we write; check the models page before you copy it.
+
+```python title="order_agent.py"
+import anthropic
+
+client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY or your `ant auth login` profile
+
+tools = [{
+    "name": "lookup_order",
+    "description": "Get an order's status and items by order ID. Use when the customer gives an order number.",
+    "input_schema": {
+        "type": "object",
+        "properties": {"order_id": {"type": "string"}},
+        "required": ["order_id"],
+    },
+}]
+
+def lookup_order(order_id: str) -> str:
+    return f'{{"order_id": "{order_id}", "status": "shipped", "eta": "2 days"}}'  # your real system here
+
+messages = [{"role": "user", "content": "Where is order 1234?"}]
+while True:
+    response = client.messages.create(
+        model="claude-opus-5-5", max_tokens=4000, tools=tools, messages=messages,
+    )
+    messages.append({"role": "assistant", "content": response.content})
+    if response.stop_reason != "tool_use":
+        break
+    results = [
+        {"type": "tool_result", "tool_use_id": block.id, "content": lookup_order(**block.input)}
+        for block in response.content if block.type == "tool_use"
+    ]
+    messages.append({"role": "user", "content": results})
+
+print(next(b.text for b in response.content if b.type == "text"))
+```
+
+What to notice:
+
+- **The tool description is a prompt.** It tells Claude when to use the tool and what comes back.
+- **Your code runs the tool**, so your code enforces permissions, validation and logging.
+- **All tool results from one turn go back in one message**, as a list.
+- **`stop_reason` drives the loop:** `tool_use` means keep going; `end_turn` means done; `max_tokens` means the answer was cut off.
+
+The SDKs also offer a **tool runner** helper that writes this loop for you, and Anthropic offers **Managed Agents**, where Anthropic hosts the loop and a sandbox. Write the loop by hand at least once so you know what those do.
+
+</Level>
+<Level name="expert">
+
+Production concerns the 101 course points at, and that an FDE has to own:
+
+- **Context management.** Long agent runs grow the context every lap. Options: trim tool outputs, context editing (clear old tool results), server-side compaction (summarise older turns), and memory outside the context. Pick deliberately and test what the model loses.
+- **Caching layout.** Order is tools, then system, then messages. Keep tool definitions deterministic and the system prompt frozen; put anything that changes (timestamps, IDs) after the last cache breakpoint. Verify with the cache-read token counts in `usage`.
+- **Structured outputs and strict tools.** When another system consumes the result, constrain the format with a JSON schema instead of parsing prose.
+- **Thinking and effort.** Use adaptive thinking and tune effort per route. Stream long responses to avoid HTTP timeouts.
+- **Failure handling.** Handle `refusal` and `max_tokens` stop reasons explicitly, use the SDK's typed errors and built-in retries (don't stack your own retries on top; Lesson 17), and set step and spend limits on every loop.
+- **Build vs. host.** Your own loop (full control, you host it), the SDK tool runner (less code), the Claude Agent SDK (Claude Code's harness as a library), or Managed Agents (Anthropic hosts loop and sandbox). Choose by who must own the runtime, where data may live, and how much custom control the workflow needs.
+
+</Level>
+</Levels>
+
+<Callout type="principle" title="Principle">
+Claude proposes, your code disposes. Every action against a customer's system passes through code you wrote, where permissions, validation and logging live.
+</Callout>
+
+---
+
+## 4. HOW: managing context across a session
+
+<Levels title="Context and continuity">
+<Level name="beginner">
+
+Claude only knows what's in front of it. For work that spans days, you need a way to carry knowledge forward:
+
+- **Projects** in the Claude app keep reference files and instructions available in every chat in that project.
+- **Memory** features let Claude remember useful facts between chats, where your plan and settings allow it.
+- For long chats, start a fresh conversation with a short summary when the old one gets long and confused.
+
+</Level>
+<Level name="intermediate">
+
+Match the tool to how long the knowledge must live:
+
+| Lifetime | Where it belongs |
+| --- | --- |
+| This request | The user's message, retrieved snippets, tool results |
+| This session or workflow | Conversation history, compaction summaries |
+| This project or team | Project knowledge, `CLAUDE.md`, skills, MCP resources |
+| Across sessions, learned | Memory features or a memory tool backed by your storage |
+
+A common FDE mistake is putting team-wide facts in each user's prompt. Put them somewhere shared and versioned instead, so improving them once improves everyone's results.
+
+</Level>
+<Level name="expert">
+
+Treat context as a budget with owners. Define, per workflow: what is always loaded (and cached), what is retrieved on demand, what may be dropped under pressure, and what must never be dropped (task goal, constraints, decisions made). Test long-run behaviour explicitly: replay a long session, force compaction, and check that the agent still knows the constraints from turn one. Many "the model got worse after an hour" reports are context-management bugs.
+
+</Level>
+</Levels>
+
+---
+
+## Exercise: write the decision record
+
+For the customer task you chose in Lesson 18 (or one from the diagram), write a short decision record:
+
+- entry point, and why not the next simpler one;
+- the features you'll turn on, and one you deliberately won't;
+- the model you'll start with, how you'll test a cheaper one, and the quality bar;
+- the context plan: what's cached, what's retrieved, what's remembered;
+- the first tool you'd define, with its description written for the model.
+
+**Deliverable:** a one-page decision record and one tool definition.
+
+<Worksheet id="19-platform-decisions" />
+
+## Knowledge check
+
+<Quiz />
+
+## Key takeaway
+
+<Takeaway>
+Entry point, features, model and context set the ceiling before the first prompt. Start with the simplest entry point that works, choose the model by measuring on real examples, and remember the agent loop: Claude asks for tools, your code runs them.
+</Takeaway>
+
+<NextLesson number={20} teaser="Claude Code in a customer's repository: the everyday workflow, then long hands-off runs you can trust." />

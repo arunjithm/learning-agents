@@ -1,0 +1,273 @@
+---
+number: 18
+slug: fde-role-and-ai-fluency
+part: fde
+title: The FDE Role and AI Fluency
+mainQuestion: What does a Forward Deployed Engineer actually do, and how do you work well with AI while doing it?
+readingTime: 18
+status: draft
+objectives:
+  - Describe what a Forward Deployed Engineer does, and how the role differs from a software engineer, a consultant and a solutions engineer.
+  - Explain, at your level, how a large language model works and the limits you must explain to a customer on day one.
+  - Apply the 4D framework (delegation, description, discernment, diligence) to real building tasks.
+  - Spot the AI-fluency mistakes that sink customer projects, and the habits that prevent them.
+quiz:
+  - q: What makes a Forward Deployed Engineer different from a typical product engineer?
+    options: ["They only write prompts, not code", "They work inside one customer's business, from finding the problem to getting people to use the solution", "They sell the product and hand over to engineering"]
+    answer: 1
+    explain: An FDE owns the whole arc for a customer, problem to adoption, and writes real code along the way. That mix of engineering and consulting is the role.
+  - q: A customer asks why Claude gave a confident but wrong date for a contract renewal. What's the most accurate explanation?
+    options: ["The model was hacked", "Models predict likely text; without the source document in context they can produce plausible but false details", "The model is out of date and needs retraining every week"]
+    answer: 1
+    explain: Hallucination comes from how generation works. The fix is grounding (give it the document, ask for citations) and checking, not hoping.
+  - q: "Which is an example of good Description?"
+    options: ["'Make the integration better.'", "'Map these Zendesk fields to our schema. Here are 3 sample tickets and the schema. Unknown fields go to metadata. Add tests.'", "'You are a world-class engineer. Be amazing.'"]
+    answer: 1
+    explain: Good description gives the goal, the context, the constraints and what done looks like, so the result can be checked.
+  - q: You're tempted to let Claude decide whether to store a customer's personal data in logs. Which D tells you not to?
+    options: ["Description", "Delegation", "Discernment"]
+    answer: 1
+    explain: Delegation is deciding what stays with you. Decisions you're accountable for, like data handling, stay with a person.
+  - q: Generated code compiles and looks right. What does Discernment ask you to do before showing the customer?
+    options: ["Ship it, since it compiles", "Ask the model if it's sure", "Run it on the customer's real data and check the output against what you expect"]
+    answer: 2
+    explain: Discernment means checking the work against reality. Asking the model to grade itself is not evidence.
+---
+
+<Hero diagram="fde-loop" />
+
+## The question
+
+You've found a job title that keeps appearing: **Forward Deployed Engineer**. Anthropic has a whole learning path for it. What is the job, and what do you need to be good at before any of the technical courses make sense?
+
+This lesson covers the first two courses in the path, *AI Capabilities and Limitations* and *AI Fluency for Builders*, together with the role itself. Pick your reading level at the top of the page; every section below has three versions.
+
+<Callout type="analogy" title="An analogy to carry through the path">
+A field doctor doesn't wait in a hospital for patients to arrive. They go where the problem is, work with what's there, treat what matters most first, and teach the locals to carry on when they leave. An FDE does the same with a customer's business: go in, find the problem that matters, build the fix with the tools at hand, and leave the team able to run it.
+</Callout>
+
+---
+
+## 1. WHY: what a Forward Deployed Engineer does
+
+<Levels title="What is an FDE?">
+<Level name="beginner">
+
+Most software engineers build one product for many customers. A **Forward Deployed Engineer** does the opposite: they go *to* one customer and make the product work for that customer's real problem.
+
+A week in the job might look like this:
+
+- **Monday:** sit with a bank's operations team and watch how they check loan documents by hand.
+- **Tuesday:** build a quick prototype where Claude reads a loan file and lists missing items.
+- **Wednesday:** connect it to the bank's document system so it works on real files.
+- **Thursday:** show five loan officers how to use it, and note where they get stuck.
+- **Friday:** measure how long a check takes now versus before, and report back.
+
+So the job is part engineer (you write real code), part consultant (you understand the business), and part teacher (you help people change how they work).
+
+</Level>
+<Level name="intermediate">
+
+The FDE role came out of companies that sell complex platforms, where the product only delivers value once someone adapts it to a customer's data, systems and workflows. With Claude, that adaptation is unusually large: the model is general, so the value is in the *specific* setup around it.
+
+Compare it with neighbouring roles:
+
+| Role | Main question | Typical output |
+| --- | --- | --- |
+| Product engineer | "What should the product do for everyone?" | Features in one codebase |
+| Solutions engineer | "Can this product solve your problem?" | Demos, proofs of concept, technical sales support |
+| Consultant | "What should your business change?" | Recommendations, process designs |
+| **Forward Deployed Engineer** | "What will make this work *here*, and keep working?" | Production code in the customer's environment, a measured pilot, an adopted workflow |
+
+An FDE on a Claude project typically owns: qualifying the use case, building the integration (Claude API, Claude Code, MCP servers, skills), setting up evaluation, running the pilot, and enabling the customer's own engineers to take it over. That's why the official path mixes AI fluency, platform courses, Claude Code, MCP, skills, and two courses on delivery and adoption.
+
+</Level>
+<Level name="expert">
+
+The hard part of the role isn't any single skill; it's holding three loops at once:
+
+1. **The technical loop:** prototype, evaluate, harden. Here the risks are reliability, security review and integration with systems you don't control.
+2. **The value loop:** baseline, pilot, measure, decide. Here the risk is building something impressive that nobody can prove was worth it.
+3. **The people loop:** sponsor, champions, end users, the customer's engineers. Here the risk is a working system that nobody uses, or that dies when you leave.
+
+Most failed engagements fail in loops 2 and 3 while loop 1 looks healthy. Good FDEs therefore front-load the non-technical work: a written success criterion before code, a named owner on the customer side, and a handover plan from week one ("who maintains the MCP server after I leave?").
+
+Two other expert habits: **say no early** (a use case that fails qualification costs a day, not a quarter), and **design for the customer's operating model**, not yours. If their security team must review every new tool, your architecture should make that review small: few, narrow, well-described tools, with permissions you can explain in one page.
+
+</Level>
+</Levels>
+
+---
+
+## 2. WHAT: how Claude works, and where it fails
+
+You'll explain this to customers constantly, so you need a version you can say out loud.
+
+<Levels title="How a model works, and its limits">
+<Level name="beginner">
+
+Claude is a **large language model**. It learned patterns from a very large amount of text, and it writes by predicting, piece by piece, what text should come next given everything it's been shown.
+
+That explains both its strengths and its limits:
+
+- **Good at:** reading and writing, summarising, explaining, drafting code, following examples, reasoning through a problem step by step.
+- **Limits to know:**
+  - It can state something false with confidence (a "hallucination"), especially names, numbers and dates it wasn't given.
+  - It only knows what it was trained on, up to a cut-off date, plus whatever you give it in the conversation.
+  - It doesn't remember past conversations unless the product gives it memory or you paste the information in.
+  - It can't check the real world unless it's given a tool, like web search or access to a database.
+
+The practical rule: **give it the facts it needs, and check the facts it gives you.**
+
+</Level>
+<Level name="intermediate">
+
+Mechanically, text is split into **tokens** (pieces of words). On each step the model takes every token in its **context window** (instructions, documents, conversation, tool results) and predicts the next token. Generation is that step repeated. Three consequences matter for builders:
+
+| Property | What it means on a project |
+| --- | --- |
+| The model is stateless between calls | Your application must send the history and the relevant documents every time. "Memory" is something you build. |
+| Output is probable, not verified | Ground answers in provided documents, ask for citations, and validate outputs with code where you can (schemas, tests). |
+| Context is large but not free | Claude models have very large context windows, but more input costs more, adds latency and can bury the important part. Choose what goes in. |
+
+Limits to explain to a customer on day one of a pilot:
+
+- **Accuracy is a rate, not a promise.** You'll measure it on their examples and design review steps around it.
+- **Knowledge has a cut-off.** Anything recent or internal must come from their systems.
+- **It follows instructions, including bad ones in documents.** Text inside an email or web page can try to steer the model (prompt injection), so tools need permissions, not just polite prompts.
+- **It can be inconsistent.** The same request can produce different wording. If a downstream system needs exact fields, use structured outputs.
+
+</Level>
+<Level name="expert">
+
+The useful expert framing is: **capabilities are jagged, so measure on the customer's distribution, not on benchmarks.** A model that is excellent at contract review may still mis-handle that customer's scanned PDFs, internal abbreviations or two-column tables. Your first deliverable on a serious engagement is a small evaluation set built from their real data, with expected answers agreed with their experts.
+
+Failure modes worth naming explicitly in a pilot plan, each with its mitigation:
+
+| Failure mode | Typical cause | Mitigation |
+| --- | --- | --- |
+| Fabricated specifics | Missing grounding; question asks for facts not in context | Retrieval or MCP access to the source, mandatory citations, "say you don't know" instruction plus evals that reward it |
+| Silent omission | Long inputs, many items | Structured extraction per item, counts checked in code, chunking |
+| Instruction drift in long runs | Context growth, competing instructions | Short stable system prompt, compaction, hooks that enforce rules in code |
+| Injection through content | Untrusted documents or web pages | Least-privilege tools, human approval for writes, separating data from instructions |
+| Overconfidence in self-review | Asking the same model to grade itself | Independent checks: tests, validators, a separate grader with a rubric, human sampling |
+
+Explaining these early isn't defensive; it sets the evaluation and review design that makes the pilot credible.
+
+</Level>
+</Levels>
+
+---
+
+## 3. HOW: the 4D framework for builders
+
+Anthropic's AI Fluency work describes four competencies, the **4Ds**. The builders' course applies them to the full building process, from framing a customer problem to shipping. Click each one to see it on an FDE project.
+
+<Diagram id="ai-fluency-4d" caption="The four Ds of AI fluency, with an example and a failure from a customer project." />
+
+<Levels title="Using the 4Ds">
+<Level name="beginner">
+
+Think of the 4Ds as four questions you ask whenever you work with AI:
+
+1. **Delegation:** *Should the AI do this part, or should I?* Let it draft, summarise and suggest. Keep decisions you're responsible for.
+2. **Description:** *Have I explained what I want clearly?* Say the goal, give an example, and say what "done" looks like.
+3. **Discernment:** *Is the answer actually right?* Check it against something real before you use it.
+4. **Diligence:** *Am I being responsible?* Be honest that you used AI, keep private data safe, and stand behind the result.
+
+Try it: next time you ask Claude for help, write your request so a new colleague could do the task from your message alone. That one habit covers most of Description.
+
+</Level>
+<Level name="intermediate">
+
+On a build, the 4Ds become working practices:
+
+- **Delegation by task type.** A useful split for FDE work:
+
+| Delegate freely | Do together | Keep |
+| --- | --- | --- |
+| Boilerplate, test scaffolding, data mapping, first drafts of docs | Architecture options, debugging, prompt and eval design | Customer commitments, security and data decisions, what "good" means |
+
+- **Description as a spec.** Treat important prompts like tickets: goal, context (files, samples), constraints (libraries, style, limits), acceptance criteria. In Claude Code this often lives in `CLAUDE.md` and skills, so you describe it once.
+- **Discernment with evidence.** For code: run it, test it, read the diff. For text: check claims against sources. For UX: put it in front of a real user. The course splits discernment into code, UX and general building for this reason.
+- **Diligence as process.** Keep secrets out of prompts, follow the customer's data policies, label AI-generated material where they require it, and review before anything reaches users.
+
+</Level>
+<Level name="expert">
+
+At scale the 4Ds turn into **system design choices**, because you're now designing how the customer's whole team will use AI:
+
+- **Delegation becomes autonomy design.** Which steps run unattended, which need approval, which are never automated? Encode the answer in permission modes, tool scopes and hooks (Lesson 20), not in a slide.
+- **Description becomes shared context.** Team-level `CLAUDE.md`, skills with tested descriptions, MCP tool descriptions written for the model. Poor descriptions at this level multiply: one vague skill misfires for 200 people.
+- **Discernment becomes evaluation.** Golden datasets, regression evals before every prompt or model change, sampling of production outputs, and metrics the customer trusts.
+- **Diligence becomes governance.** Data classification, audit logs, incident process for bad outputs, clear ownership, and honest communication about what the system can and can't do.
+
+A sign of an expert FDE: the customer can explain *why* each human checkpoint exists, and can remove one safely when the evidence says so.
+
+</Level>
+</Levels>
+
+<Callout type="misconception" title="Common misconception">
+"AI fluency is prompt tricks." Clever phrasing matters far less than knowing what to hand over, describing it fully, checking the result, and owning the outcome. Those four habits still apply when the models change next year.
+</Callout>
+
+---
+
+## 4. HOW: standing behind what you build
+
+The builders' course ends on a point worth making its own section: **you are accountable for what ships, however much of it Claude wrote.**
+
+<Levels title="Owning AI-assisted work">
+<Level name="beginner">
+
+If Claude wrote the code and it breaks, the customer doesn't blame Claude; they ask you. So before you hand something over, you should be able to explain how it works, what you tested, and what it doesn't handle yet.
+
+A simple check before sharing anything: *Could I answer three questions about this without asking the AI?* If not, read it again.
+
+</Level>
+<Level name="intermediate">
+
+A practical "stand behind it" checklist for each deliverable:
+
+- I've read every line of the diff, or have tests that cover it.
+- I ran it on the customer's real (or realistic) data, not only on the example in the prompt.
+- Known limitations are written down where the customer will see them.
+- No secrets, personal data or customer-confidential text went somewhere it shouldn't.
+- Someone on the customer's side can run, change and support it.
+
+</Level>
+<Level name="expert">
+
+At expert level, ownership extends to the customer's ability to own it after you. Build handover into the work: architecture decision records for the non-obvious choices, an eval suite they can rerun when models change, runbooks for the failure modes in section 2, and a named internal owner who has shipped at least one change themselves before you leave. If the system can only be maintained by you, you haven't finished.
+
+</Level>
+</Levels>
+
+---
+
+## Exercise: your first FDE brief
+
+Pick a real process you know (at work, or a public example such as invoice processing at a small business). Write a one-page brief:
+
+- the problem in the customer's words, and who has it;
+- what Claude would do, and what stays with people (Delegation);
+- the request you'd give Claude for a first prototype (Description);
+- how you'd check the output is right (Discernment);
+- the data, privacy and honesty concerns (Diligence);
+- the limits from section 2 you'd explain to the customer on day one.
+
+**Deliverable:** a one-page FDE brief with the 4Ds filled in.
+
+<Worksheet id="18-fde-brief" />
+
+## Knowledge check
+
+<Quiz />
+
+## Key takeaway
+
+<Takeaway>
+An FDE goes to the customer, finds the problem worth solving, builds with Claude, proves it, and leaves the team able to run it. AI fluency, the 4Ds, is what makes the building trustworthy: hand over the right work, describe it fully, check it against reality, and own the result.
+</Takeaway>
+
+<NextLesson number={19} teaser="Before the first prompt: which entry point, which features, which model and what context. Plus the agent loop on the Claude API." />

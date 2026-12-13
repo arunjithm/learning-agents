@@ -1,0 +1,256 @@
+---
+number: 23
+slug: delivery-methodology
+part: fde
+title: "Delivery: Qualify, Pilot, Measure"
+mainQuestion: How do you pick the right use case, run a pilot and prove it worked?
+readingTime: 18
+status: draft
+objectives:
+  - Qualify a use case for value, fit, data access, measurability and sponsorship, and say no when it fails.
+  - Capture a baseline and agree success criteria before building.
+  - Design a pilot with a scope, a cohort, a timeline and a decision at the end.
+  - Calculate a simple, honest ROI from pilot results.
+  - Recognise the common failure modes that kill AI projects, and prevent them.
+quiz:
+  - q: When should you capture the baseline?
+    options: ["After the pilot, from memory", "Before building anything, measured the same way you'll measure the pilot", "Only if the customer asks"]
+    answer: 1
+    explain: Without a before-number measured the same way, any improvement is an anecdote.
+  - q: A use case scores high on value and fit, but nobody can get access to the data for four months. What should you do?
+    options: ["Start building with fake data and hope", "Treat data access as a blocker: fix it first or choose a different use case", "Ignore it; data always arrives eventually"]
+    answer: 1
+    explain: A single blocker outweighs a high total. Data access problems are a top reason pilots stall.
+  - q: Which is a well-formed success criterion?
+    options: ["'The team likes it'", "'Median time to review a loan file drops from 45 to under 20 minutes, with error rate no higher than today, over 4 weeks for 8 officers'", "'Use AI more'"]
+    answer: 1
+    explain: Good criteria name the metric, the baseline, the target, the guard-rail metric, the period and the cohort.
+  - q: "The pilot hit its time target but quality dropped. What's the right call?"
+    options: ["Declare success; time was the headline", "Iterate: fix the quality gap and re-run a short cycle before scaling", "Stop the whole programme immediately"]
+    answer: 1
+    explain: Guard-rail metrics exist for this. Close but not there means iterate, not scale.
+  - q: Which is a common failure mode that kills AI projects?
+    options: ["Choosing a narrow first use case", "Running a demo-driven pilot with no baseline, owner or decision date", "Writing down why a use case was rejected"]
+    answer: 1
+    explain: Pilots without a baseline, an owner or a decision date drift into 'pilot purgatory'.
+---
+
+<Hero diagram="pilot-timeline" />
+
+## The question
+
+Everything in Lessons 19 to 22 is about building. This lesson is about whether the building was worth it. Customers don't buy prototypes; they buy **measured improvements to work they care about**. An FDE who can run a clean pilot, and prove or disprove the value, is worth more than one who builds the cleverest demo.
+
+The official *Delivery Methodology* course covers qualifying use cases for ROI, designing pilots, capturing baselines, managing adoption and avoiding common failure modes. Its full content is for partners only, so this lesson is **our own write-up of those topics**, based on widely used delivery practice. Treat it as a strong starting point, and use the official course if you have access.
+
+<Callout type="analogy" title="An analogy">
+A clinical trial. Before the new treatment, you record how patients are doing. You agree what "better" means, give it to a defined group for a set time, measure the same things the same way, and decide: approve, adjust or stop. Nobody approves a drug because the demo patient smiled.
+</Callout>
+
+---
+
+## 1. WHY: qualify before you build
+
+Move the sliders for a use case you know. Notice how one weak criterion can sink a high total.
+
+<Diagram id="use-case-scorer" caption="A simple use-case qualifier. Any blocker (0 or 1) stops it, however good the rest looks." />
+
+<Levels title="Qualifying a use case">
+<Level name="beginner">
+
+Not every problem is a good first project. Before building, ask five questions:
+
+1. **Is it worth it?** Does it save real time or money, or reduce real risk?
+2. **Is it a good fit for Claude?** Lots of reading, writing or judgement with clear examples? Good. Needs perfect accuracy with no human check? Risky.
+3. **Can we get the data?** Can we actually reach the documents and systems involved, soon?
+4. **Can we measure it?** Do we know how long or how well it's done today?
+5. **Does someone want it?** Is there a person in charge who cares, and people willing to try it?
+
+If any answer is "no", fix that first or choose something else. Saying no early is part of the job.
+
+</Level>
+<Level name="intermediate">
+
+Turn the questions into a scored worksheet you fill in with the customer:
+
+| Criterion | Score 5 looks like | Score 1 looks like |
+| --- | --- | --- |
+| Value | Hundreds of hours a month, or a revenue or risk metric the business tracks | "It would be nice" |
+| Fit | Language-heavy, examples exist, human review acceptable | Needs exact numbers with no checking, or real-time control of physical systems |
+| Data and access | Sample data this week, production access in weeks | Legal review not started, owner unknown |
+| Measurable | A metric exists today, recorded the same way | Nobody tracks it; opinions only |
+| Sponsor and users | A named executive owner and a named cohort of users | "IT wants to try AI" |
+
+Good first use cases are usually **narrow, frequent and painful**: one team, one document type, one decision. "Summarise every document in the company" is not a first use case.
+
+</Level>
+<Level name="expert">
+
+Qualification is also **portfolio management**. Keep a ranked backlog of candidate workloads with scores, and pick the first pilot for *learning value* as well as ROI: it should exercise the integration paths (identity, MCP access, review flow) that later workloads will reuse. Watch for false positives:
+
+- **Executive enthusiasm without users.** A sponsor's favourite idea with no daily users stalls at adoption.
+- **Value that lands elsewhere.** Time saved in one team that just moves work to another isn't saved.
+- **Hidden accuracy requirements.** "Draft" outputs that legally become final if nobody checks them.
+
+Write down why each rejected use case was rejected. It saves the next conversation and shows judgement.
+
+</Level>
+</Levels>
+
+---
+
+## 2. HOW: baseline and success criteria
+
+<Levels title="Measuring before you build">
+<Level name="beginner">
+
+The **baseline** is how the work is done *today*: how long it takes, how often it's wrong, how much it costs. Measure it before you build anything, otherwise you'll never know what changed.
+
+Then agree on what **success** means, in numbers: *"Reviews take under 20 minutes instead of 45, with no more mistakes than now."* Write it down and get the customer to agree.
+
+</Level>
+<Level name="intermediate">
+
+A good success criterion has six parts:
+
+1. **Metric:** what's measured (time per review, first-contact resolution, defects per release).
+2. **Baseline:** today's value, measured on real work.
+3. **Target:** the value that counts as success.
+4. **Guard rail:** what must not get worse (error rate, customer satisfaction, compliance findings).
+5. **Period:** how long you'll measure.
+6. **Cohort:** who's in the pilot.
+
+Ways to capture a baseline quickly: time-and-motion sampling (watch 20 real cases), existing system timestamps (ticket opened and closed), quality audits on a sample, and a short survey for effort and frustration. Use **the same method** for baseline and pilot, or the comparison is meaningless.
+
+</Level>
+<Level name="expert">
+
+Make the measurement credible to a sceptical CFO:
+
+- **Control for drift.** Seasonality and process changes move metrics on their own. Where possible, compare the pilot cohort against a similar non-pilot group over the same weeks.
+- **Measure quality with a rubric**, scored blind by the customer's experts on a sample of before and after outputs.
+- **Count the full cost:** licences or tokens, engineering time, review time added, and ongoing maintenance, not just model spend.
+- **Separate novelty effects.** Usage and enthusiasm often spike then dip. Measure the last two weeks, not the first.
+
+</Level>
+</Levels>
+
+---
+
+## 3. HOW: designing and running the pilot
+
+The diagram at the top shows a typical shape. Adjust the weeks, not the steps.
+
+<Levels title="The pilot plan">
+<Level name="beginner">
+
+A pilot is a small, time-boxed trial with real people doing real work:
+
+- **Small:** a handful of users, one task.
+- **Real:** real data and real work, not a demo.
+- **Time-boxed:** a fixed number of weeks, with a date to decide.
+- **Supported:** someone the users can ask for help, and a quick way to report problems.
+
+At the end, there are three honest outcomes: **scale it**, **improve it and try again**, or **stop**. All three are useful results.
+
+</Level>
+<Level name="intermediate">
+
+A one-page pilot plan:
+
+```markdown title="pilot-plan.md"
+# Pilot: AI-assisted loan file review
+
+Owner (customer): Head of Lending Ops · FDE: you · Dates: 6 Jan to 14 Feb
+Cohort: 8 loan officers (team B); comparison group: team C (no change)
+Scope: completeness check of residential loan files only
+Solution: Claude app Project + document-system MCP server + "file-check" skill
+
+Baseline (2 weeks, Dec): median 45 min per file; 6% files returned for missing items
+Success: median under 20 min; returned files no higher than 6%
+Guard rails: zero files approved with a missing mandatory document (audited sample of 50)
+
+Weekly: usage, time per file, issues log, 15-min check-in with 2 officers
+Decision meeting: 17 Feb → scale to all teams / iterate 3 weeks / stop
+Risks: scanned PDFs quality; officers' trust; system access for team B by 6 Jan
+```
+
+During the pilot, run a weekly rhythm: look at the numbers, read a sample of outputs, talk to two users, fix the biggest problem. Keep an issues log the customer can see.
+
+ROI, kept simple and honest: *(hours saved per month × loaded hourly cost) + (value of quality change) − (running cost + support cost)*, and the payback period on the build cost. Show the assumptions.
+
+</Level>
+<Level name="expert">
+
+Expert pilot design is mostly **risk management made visible**:
+
+- **Pre-mortem** in week 0: "It's February and the pilot failed. Why?" Turn each answer into an owner and a check.
+- **Kill criteria** as well as success criteria, agreed upfront, so stopping is a plan, not a failure.
+- **Change management inside the pilot:** users need training, a reason to change habits, and a clear rule for when to trust or check the output. Measure adoption (active days per user) alongside outcomes; low adoption makes outcome numbers meaningless.
+- **Production path from day one:** security review, data agreements and operational ownership started in parallel, so a successful pilot doesn't wait three months to scale.
+
+</Level>
+</Levels>
+
+---
+
+## 4. WHAT: failure modes that kill projects
+
+<Levels title="Common failure modes">
+<Level name="beginner">
+
+Projects usually fail for people and planning reasons, not because the AI wasn't clever enough:
+
+- No one measured how things were before.
+- No one on the customer's side owned it.
+- The first project was too big.
+- The users weren't trained or didn't trust it.
+- There was no date to decide, so the pilot just… continued.
+
+</Level>
+<Level name="intermediate">
+
+| Failure mode | Early warning sign | Prevention |
+| --- | --- | --- |
+| Pilot purgatory | No decision date; scope keeps growing | Fixed end date and decision meeting in the plan |
+| Demo-driven scope | Success described as "wow" moments | Success criteria with baseline and guard rails |
+| No owner | Sponsor misses check-ins | Named owner with time allocated; escalate early |
+| Data blocked | Access "in progress" for weeks | Qualify on access; start access work before build |
+| Low adoption | Few active users after week 2 | Training, champions, workflow fit, listen to users |
+| Trust collapse | One bad output spreads as a story | Review rules, visible issues log, fast fixes |
+| Can't scale | Security or ops review starts after success | Production path in parallel from week 0 |
+
+</Level>
+<Level name="expert">
+
+Underneath most failure modes is a **mismatch between the system's real reliability and the review design around it**. If users over-trust, an error causes harm and a trust collapse; if they under-trust, they check everything and the time savings vanish. The FDE's job is to calibrate: publish the measured accuracy, set review rules per risk level, and revisit them as evidence accumulates. That calibration, more than any model choice, is what lets a pilot scale.
+
+</Level>
+</Levels>
+
+---
+
+## Exercise: a pilot plan for your use case
+
+Using the use case you've carried through Part 8:
+
+- score it with the five criteria and name any blocker;
+- write the baseline method and one success criterion with all six parts;
+- write a one-page pilot plan like the example, including kill criteria;
+- list three failure modes from the table that apply, with your prevention for each.
+
+**Deliverable:** a scored qualification and a one-page pilot plan.
+
+<Worksheet id="23-pilot-plan" />
+
+## Knowledge check
+
+<Quiz />
+
+## Key takeaway
+
+<Takeaway>
+Qualify before you build, measure before you change anything, and decide on a date. A pilot with a baseline, success and kill criteria and a named owner produces an answer, whether that answer is scale, iterate or stop.
+</Takeaway>
+
+<NextLesson number={24} teaser="From a proven pilot to everyday use across the company: the three phases of enterprise adoption." />

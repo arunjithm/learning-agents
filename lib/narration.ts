@@ -99,6 +99,11 @@ export function narrate(body: string, meta: Meta): NarrationSection[] {
         if (caption) say(`Diagram. ${caption}`);
         break;
       }
+      case "Level": {
+        const level = attr(t, "name");
+        if (level) say(`${level.charAt(0).toUpperCase()}${level.slice(1)} level`);
+        break;
+      }
       case "Worksheet":
         say("Pause here and write your answer in the notebook on the page");
         break;
