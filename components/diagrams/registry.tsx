@@ -7,6 +7,7 @@ import { SingleVsMulti, ExplodedAgent, DecompositionTree, TelephoneGame, Version
 import { MultiAgentArchitecture, ThreePatterns, ContextDrift, MemoryVsState, PermissionLadder, ExecutionLoop, ReactTerminal, EvalScorecard, DisagreementFlow, CommPatterns, ContextWindow, ArtefactLifecycle, ToolRoundtrip, MetricsDashboard, CostTradeoff, FallbackChain } from "./inline";
 import { AgentsVsSkillsHero, SubagentDelegation, SkillLoading, SkillOrAgent, SampleRunHero, TranscriptStep1, TranscriptStep2, TranscriptStep3, TranscriptStep4, TranscriptStep5, TranscriptStep6, ContextLedger } from "./agents-skills";
 import { CostGuardHero, LoopCostMeter, CostDefenceLayers, LoopSignals } from "./cost-control";
+import { FdeLoopHero, FourD, FourDecisions, ApiAgentLoop, CcWorkflow, PermissionModes, HandsOffRun, McpArchitecture, McpPrimitives, ExtensionPicker, UseCaseScorer, PilotTimeline, AdoptionPhases } from "./fde";
 import { OrchestraHero, PatternGallery, WorkflowGraph, StateMachine, FailureRouter } from "./lesson05";
 
 export const diagrams: Record<string, ComponentType> = {
@@ -66,6 +67,19 @@ export const diagrams: Record<string, ComponentType> = {
   "transcript-step5": TranscriptStep5,
   "transcript-step6": TranscriptStep6,
   "context-ledger": ContextLedger,
+  "fde-loop": FdeLoopHero,
+  "ai-fluency-4d": FourD,
+  "four-decisions": FourDecisions,
+  "api-agent-loop": ApiAgentLoop,
+  "cc-workflow": CcWorkflow,
+  "permission-modes": PermissionModes,
+  "hands-off-run": HandsOffRun,
+  "mcp-architecture": McpArchitecture,
+  "mcp-primitives": McpPrimitives,
+  "extension-picker": ExtensionPicker,
+  "use-case-scorer": UseCaseScorer,
+  "pilot-timeline": PilotTimeline,
+  "adoption-phases": AdoptionPhases,
 };
 
 

@@ -1,0 +1,203 @@
+---
+number: 24
+slug: driving-enterprise-adoption
+part: fde
+title: Driving Enterprise Adoption
+mainQuestion: How do you move a customer from a successful pilot to everyday use across the company?
+readingTime: 16
+status: draft
+objectives:
+  - Describe a three-phase path from technical setup to sustained, everyday use.
+  - Set up the foundations an enterprise rollout needs (identity, security, data policy, a success team).
+  - Plan enablement with role-based training, champions and a real launch.
+  - Measure adoption by outcomes, not logins, and use results to find the next workload.
+quiz:
+  - q: Why isn't "number of licences assigned" a good adoption metric?
+    options: ["It's hard to count", "Assigned isn't used: it says nothing about whether work changed", "Licences don't matter"]
+    answer: 1
+    explain: Track active use first, then outcomes per team. Assigned seats measure purchasing, not adoption.
+  - q: What is a champions network?
+    options: ["The vendor's sales team", "Enthusiastic users in each team who help colleagues, share examples and feed back problems", "A leaderboard of top users"]
+    answer: 1
+    explain: Champions make adoption local, because help comes from someone who knows the team's work.
+  - q: Which belongs in the first (setup) phase?
+    options: ["Company-wide launch event", "Single sign-on, security review, data policies and a named success team", "Measuring outcomes per team"]
+    answer: 1
+    explain: People can only adopt safely once identity, security and policy are in place, with owners.
+  - q: "Training works best when it is…"
+    options: ["One generic session for everyone", "Role-based, built on real tasks from that role, and followed by practice", "A long document to read"]
+    answer: 1
+    explain: People adopt tools for their own work. Role-based examples make the value obvious.
+  - q: Adoption has plateaued at 30% weekly active users. What's a good next step?
+    options: ["Send a reminder email to everyone", "Find teams with high use and what they do differently, then package their workflows (skills, prompts) for similar teams", "Remove access from inactive users"]
+    answer: 1
+    explain: Spread what works. Successful teams' workflows, packaged and taught by champions, beat generic reminders.
+---
+
+<Hero diagram="adoption-phases" />
+
+## The question
+
+The pilot worked: eight loan officers now finish reviews in half the time. The bank has 2,000 people who could benefit. How do you get from eight to two thousand, and make it stick after you leave?
+
+The official *Driving Enterprise Adoption of Claude* course presents a **three-phase framework** used by Anthropic's enterprise customers, from technical setup to sustained AI adoption. The course itself is partners only, and its phases aren't described publicly, so the three phases below are **our own framing** of the same journey, built from the course description and common enterprise rollout practice.
+
+<Callout type="analogy" title="An analogy">
+Opening a new branch of a restaurant chain. First the building, licences and safety checks. Then hiring, training and an opening night. Then months of running it well, learning what sells, and using that to open the next branch faster. Nobody calls opening night "done".
+</Callout>
+
+---
+
+## 1. Phase one: set up the foundation
+
+<Levels title="Set up">
+<Level name="beginner">
+
+Before many people can use Claude at work, the company needs some basics in place:
+
+- **Secure sign-in** with the company account, so the right people get access.
+- **Rules for data:** what can and can't be shared with Claude.
+- **Connections** to the tools people use every day, done safely.
+- **A small team** responsible for making the rollout succeed.
+
+This phase is mostly invisible to users, but skipping it means the rollout stops the first time the security team asks a question.
+
+</Level>
+<Level name="intermediate">
+
+A setup checklist an FDE can drive with the customer's IT and security teams:
+
+| Area | What "done" looks like |
+| --- | --- |
+| Identity | SSO, automated user provisioning, groups that match teams and roles |
+| Security and compliance | Security review completed, data retention and residency settled, audit logging on |
+| Data policy | A one-page "what you can use Claude for" guide, by data classification |
+| Integrations | Approved connectors and MCP servers, with owners and scopes |
+| Administration | Admins trained; spend and usage dashboards in place |
+| Success team | Named executive sponsor, programme lead, IT owner and a champions lead |
+
+Reuse the pilot's work: the MCP servers, skills and review rules from Lessons 21 to 23 become the first approved, shared building blocks.
+
+</Level>
+<Level name="expert">
+
+At enterprise scale, setup is about **making safe use the easy path**. If approved tools are hard to reach, people use unapproved ones. Concretely: pre-approved connectors so teams don't each request access, organisation-managed settings and plugins so every Claude Code user gets the same hooks and skills, data-classification guidance short enough to remember, and a fast lane for reviewing new MCP servers. Agree an **incident process** too: who is told, and what happens, when an AI output causes a problem.
+
+</Level>
+</Levels>
+
+---
+
+## 2. Phase two: enable people
+
+<Levels title="Enable">
+<Level name="beginner">
+
+People don't start using a new tool because it exists. They start when someone shows them how it helps with *their* work.
+
+- **Training by role:** a sales rep and an engineer need different examples.
+- **Champions:** keen users in each team who help colleagues and share tips.
+- **A real launch:** a date, a message from leadership, and help available that week.
+
+</Level>
+<Level name="intermediate">
+
+An enablement plan has four parts:
+
+1. **Role-based curriculum.** For each major role, three to five real tasks with worked examples ("draft a renewal email from the CRM record", "review this pull request"). Short live sessions plus self-paced material.
+2. **Champions network.** One or two champions per team, given early access, extra training, a channel with the success team, and recognition for helping.
+3. **Launch.** Executive message explaining *why* and *what's allowed*, office hours, a showcase of pilot results with real numbers.
+4. **Feedback loop.** A simple way to report problems and share wins; the success team acts on it weekly.
+
+Package the best workflows as **skills, prompts and Projects** so a new user starts with something that already works, rather than a blank box.
+
+</Level>
+<Level name="expert">
+
+Enablement scales through **local proof**. Data from your pilot persuades the sponsor; a colleague two desks away saving an hour a day persuades everyone else. So invest disproportionately in champions: give them the packaged workflows, measure their teams' adoption, and pair low-adoption teams with champions from similar high-adoption teams. Expect a gap between early adopters and the majority; the majority needs workflows that fit existing processes, clear rules on when to trust outputs, and managers who make time for learning.
+
+</Level>
+</Levels>
+
+---
+
+## 3. Phase three: embed and expand
+
+<Levels title="Embed and expand">
+<Level name="beginner">
+
+The goal isn't people logging in; it's Claude becoming a normal part of how work gets done. You know it's working when teams build it into their processes, and start asking "could Claude help with this other thing too?"
+
+Those questions are the start of the next project, which goes back through qualification (Lesson 23).
+
+</Level>
+<Level name="intermediate">
+
+Measure adoption in layers, each one building on the last:
+
+| Layer | Example metric | Question it answers |
+| --- | --- | --- |
+| Access | Provisioned users | Can people use it? |
+| Activity | Weekly active users, by team | Do people use it? |
+| Depth | Use of Projects, skills, connectors; tasks per user | Do they use it for real work? |
+| Outcome | Time per task, quality, throughput, per workflow | Is it changing the work? |
+
+Review these monthly with the sponsor. Teams with strong outcomes reveal the next workloads; teams stuck at "activity" need better workflows, not more reminders.
+
+</Level>
+<Level name="expert">
+
+Embedding means **operating ownership moves to the customer**. Before you step back: the customer's platform team owns MCP servers and plugins with on-call; a skills marketplace has a review process and owners; eval suites run before model or prompt changes; adoption and outcome metrics are part of normal business reviews. Expansion then becomes a repeatable motion: champions surface candidates, the success team qualifies them, pilots reuse the shared building blocks, and each new workload is cheaper and faster than the last. That compounding effect is the real return on the first engagement.
+
+</Level>
+</Levels>
+
+<Callout type="principle" title="Principle">
+Adoption is a loop, not a launch. Each proved workload funds and teaches the next one.
+</Callout>
+
+---
+
+## 4. Putting the path together
+
+Across Part 8 you've followed one customer from problem to company-wide use:
+
+| Stage | Lesson | What you produce |
+| --- | --- | --- |
+| Understand the role and the model | 18 | FDE brief with the 4Ds |
+| Choose the foundations | 19 | Decision record, first tool |
+| Prototype in their code | 20 | CLAUDE.md, hooks, an automated task |
+| Connect their systems | 21 | MCP server design |
+| Package what works | 22 | A skill and its distribution plan |
+| Prove the value | 23 | Qualification and pilot plan |
+| Scale it | 24 | Three-phase adoption plan |
+
+---
+
+## Exercise: the adoption plan
+
+For your use case, assuming the pilot succeeded:
+
+- the setup checklist items still open, with owners;
+- the roles to train first, and three real tasks per role;
+- how many champions, where, and what you'll give them;
+- the four adoption metrics you'll report monthly;
+- two candidate next workloads and how you'll qualify them.
+
+**Deliverable:** a one-page, three-phase adoption plan.
+
+<Worksheet id="24-adoption-plan" />
+
+## Knowledge check
+
+<Quiz />
+
+## Key takeaway
+
+<Takeaway>
+Set up the foundations so safe use is easy, enable people with role-based training and champions, and measure outcomes, not logins. When the customer owns the system and finds the next workload on their own, the FDE's work is done.
+</Takeaway>
+
+## Where to go next
+
+Go back to the [FDE path hub](/fde) to switch levels and reread a lesson at the next depth, see your deliverables in [your progress](/progress), and if your employer is a Claude partner, take the [official learning path](https://anthropic-partners.skilljar.com/path/claude-fde).

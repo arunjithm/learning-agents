@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   description: "An illustrated course on how AI agents work and how to build an agent-driven software engineering system, from first principles.",
 };
 
-const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(t!=='light'){document.documentElement.classList.add('dark')}}catch(e){document.documentElement.classList.add('dark')}})()`;
+const themeScript = `(function(){var d=document.documentElement;try{var t=localStorage.getItem('theme');if(t!=='light'){d.classList.add('dark')}var l=localStorage.getItem('fde-level');if(l){d.dataset.fdeLevel=l}}catch(e){d.classList.add('dark')}})()`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -32,6 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </Link>
             <nav className="ml-auto flex items-center gap-1 text-sm text-[var(--ink-soft)]">
               <Link href="/#roadmap" className="hidden rounded-lg px-3 py-1.5 hover:bg-[var(--bg-soft)] hover:text-[var(--ink)] sm:block">Lessons</Link>
+              <Link href="/fde" className="hidden rounded-lg px-3 py-1.5 font-medium text-[#f97316] hover:bg-[var(--bg-soft)] sm:block">FDE path</Link>
               <Link href="/glossary" className="hidden rounded-lg px-3 py-1.5 hover:bg-[var(--bg-soft)] hover:text-[var(--ink)] sm:block">Glossary</Link>
               <Link href="/principles" className="hidden rounded-lg px-3 py-1.5 hover:bg-[var(--bg-soft)] hover:text-[var(--ink)] sm:block">Principles</Link>
               <Link href="/resources" className="hidden rounded-lg px-3 py-1.5 hover:bg-[var(--bg-soft)] hover:text-[var(--ink)] md:block">Code</Link>
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </summary>
                 <div className="card absolute right-0 top-12 flex w-48 flex-col p-2 text-base shadow-xl">
                   <a href="/#roadmap" className="rounded-lg px-3 py-2.5 hover:bg-[var(--bg-soft)]">All lessons</a>
+                  <a href="/fde" className="rounded-lg px-3 py-2.5 font-medium text-[#f97316] hover:bg-[var(--bg-soft)]">Claude FDE path</a>
                   <a href="/glossary" className="rounded-lg px-3 py-2.5 hover:bg-[var(--bg-soft)]">Glossary</a>
                   <a href="/principles" className="rounded-lg px-3 py-2.5 hover:bg-[var(--bg-soft)]">Principles</a>
                   <a href="/resources" className="rounded-lg px-3 py-2.5 hover:bg-[var(--bg-soft)]">Code samples</a>
@@ -55,7 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="main">{children}</main>
         <footer className="mt-24 border-t border-[var(--line)] py-10 text-center text-sm text-[var(--ink-faint)]">
           <div>Learning Agents · Understand the engineering, not just the tools.</div>
-          <div className="mt-2 flex justify-center gap-4"><a href="/glossary" className="hover:text-[var(--ink)]">Glossary</a><a href="/principles" className="hover:text-[var(--ink)]">Principles</a><a href="/resources" className="hover:text-[var(--ink)]">Code samples</a><a href="/progress" className="hover:text-[var(--ink)]">My progress</a></div>
+          <div className="mt-2 flex flex-wrap justify-center gap-4"><a href="/fde" className="hover:text-[var(--ink)]">FDE path</a><a href="/glossary" className="hover:text-[var(--ink)]">Glossary</a><a href="/principles" className="hover:text-[var(--ink)]">Principles</a><a href="/resources" className="hover:text-[var(--ink)]">Code samples</a><a href="/progress" className="hover:text-[var(--ink)]">My progress</a></div>
         </footer>
       </body>
     </html>

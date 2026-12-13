@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { lessons, parts, pad } from "@/content/course";
+import { lessons, parts, pad, type Part } from "@/content/course";
 import { availableLessons } from "@/lib/lessons";
 import { HomeHero } from "@/components/HomeHero";
 
@@ -57,34 +57,38 @@ export default function Home() {
         <h2 className="text-3xl font-bold tracking-tight">The roadmap</h2>
         <p className="mt-2 max-w-2xl text-[var(--ink-soft)]">From the difference between a model and an agent, to a working multi-agent system you design and build yourself.</p>
         <div className="mt-10 flex flex-col gap-10">
-          {parts.map((p) => (
+          {parts.filter((p) => !p.track).map((p) => (
             <div key={p.id} className="grid gap-5 lg:grid-cols-[240px_1fr]">
               <div>
                 <div className="text-xs font-semibold uppercase tracking-widest" style={{ color: p.color }}>Part {p.number}</div>
                 <div className="mt-1 text-xl font-semibold">{p.title}</div>
                 <p className="mt-1 text-sm text-[var(--ink-soft)]">{p.blurb}</p>
               </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {lessons.filter((l) => l.part === p.id).map((l) => {
-                  const ok = ready.includes(l.number);
-                  return (
-                    <Link key={l.slug} href={`/lessons/${l.slug}`}
-                      className="group card relative overflow-hidden p-5 transition hover:-translate-y-0.5"
-                      style={{ borderColor: ok ? `color-mix(in srgb, ${p.color} 35%, var(--line))` : undefined }}>
-                      <span className="absolute inset-x-0 top-0 h-0.5" style={{ background: ok ? p.color : "var(--line)" }} />
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-mono text-[var(--ink-faint)]">Lesson {pad(l.number)}</span>
-                        {ok ? <span style={{ color: p.color }}>Ready</span> : <span className="text-[var(--ink-faint)]">Coming soon</span>}
-                      </div>
-                      <div className="mt-1.5 font-semibold leading-snug">{l.title}</div>
-                      <p className="mt-1.5 text-sm text-[var(--ink-soft)]">{l.question}</p>
-                    </Link>
-                  );
-                })}
-              </div>
+              <LessonCards part={p} ready={ready} />
             </div>
           ))}
         </div>
+
+        {parts.filter((p) => p.track).map((p) => (
+          <details key={p.id} id={p.id} className="track card group mt-12 scroll-mt-20 overflow-hidden" style={{ borderColor: `color-mix(in srgb, ${p.color} 45%, var(--line))` }}>
+            <summary className="relative flex cursor-pointer list-none flex-wrap items-center gap-4 p-5 sm:p-6">
+              <span className="pointer-events-none absolute inset-0 opacity-70" style={{ background: `radial-gradient(60% 120% at 0% 0%, color-mix(in srgb, ${p.color} 18%, transparent), transparent 70%)` }} />
+              <div className="relative min-w-0 flex-1">
+                <div className="text-xs font-semibold uppercase tracking-widest" style={{ color: p.color }}>Part {p.number} · Learning path · 3 levels</div>
+                <div className="mt-1 text-2xl font-bold tracking-tight">{p.title}</div>
+                <p className="mt-1 max-w-3xl text-sm text-[var(--ink-soft)]">{p.blurb}</p>
+              </div>
+              <span className="relative rounded-full border border-[var(--line)] px-3 py-1.5 text-sm text-[var(--ink-soft)]">
+                <span className="group-open:hidden">Show {lessons.filter((l) => l.part === p.id).length} lessons ▾</span>
+                <span className="hidden group-open:inline">Hide lessons ▴</span>
+              </span>
+            </summary>
+            <div className="border-t border-[var(--line)] p-5 sm:p-6">
+              <LessonCards part={p} ready={ready} />
+              {p.track && <Link href={p.track.href} className="mt-5 inline-block text-sm font-semibold underline" style={{ color: p.color }}>Open the {p.track.label} hub: overview, levels and sources →</Link>}
+            </div>
+          </details>
+        ))}
       </section>
 
       <section className="mx-auto max-w-6xl px-4 sm:px-5 py-12">
@@ -101,6 +105,29 @@ export default function Home() {
           </div>
         </div>
       </section>
+    </div>
+  );
+}
+
+function LessonCards({ part: p, ready }: { part: Part; ready: number[] }) {
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      {lessons.filter((l) => l.part === p.id).map((l) => {
+        const ok = ready.includes(l.number);
+        return (
+          <Link key={l.slug} href={`/lessons/${l.slug}`}
+            className="group card relative overflow-hidden p-5 transition hover:-translate-y-0.5"
+            style={{ borderColor: ok ? `color-mix(in srgb, ${p.color} 35%, var(--line))` : undefined }}>
+            <span className="absolute inset-x-0 top-0 h-0.5" style={{ background: ok ? p.color : "var(--line)" }} />
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-mono text-[var(--ink-faint)]">Lesson {pad(l.number)}</span>
+              {ok ? <span style={{ color: p.color }}>Ready</span> : <span className="text-[var(--ink-faint)]">Coming soon</span>}
+            </div>
+            <div className="mt-1.5 font-semibold leading-snug">{l.title}</div>
+            <p className="mt-1.5 text-sm text-[var(--ink-soft)]">{l.question}</p>
+          </Link>
+        );
+      })}
     </div>
   );
 }

@@ -244,3 +244,17 @@ h2:hover .audio-section-btn, .audio-section-btn:focus-visible { opacity: 1; }
 .audio-range::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border-radius: 999px; background: var(--accent); }
 .audio-range::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 999px; background: var(--accent); }
 body:has(.audio-bar) footer { padding-bottom: 4.5rem; }
+
+/* ---------- FDE path: reading levels ---------- */
+/* All levels are in the HTML; show only the chosen one (beginner until the reader picks). */
+html:not([data-fde-level]) .fde-level:not([data-level="beginner"]),
+html[data-fde-level="beginner"] .fde-level:not([data-level="beginner"]),
+html[data-fde-level="intermediate"] .fde-level:not([data-level="intermediate"]),
+html[data-fde-level="expert"] .fde-level:not([data-level="expert"]) { display: none; }
+html[data-fde-level="all"] .fde-level + .fde-level { margin-top: 1.75rem; padding-top: 1.5rem; border-top: 1px dashed var(--line); }
+html:not([data-fde-level="all"]) .fde-level-tag { display: none; }
+@media print {
+  .fde-level { display: block !important; }
+  .fde-level-tag { display: inline-flex !important; }
+}
+.track summary::-webkit-details-marker { display: none; }

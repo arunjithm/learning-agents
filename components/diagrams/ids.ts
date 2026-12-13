@@ -7,4 +7,6 @@ export const diagramIds = [
   "agents-vs-skills", "subagent-delegation", "skill-loading", "skill-or-agent", "sample-run",
   "transcript-step1", "transcript-step2", "transcript-step3", "transcript-step4", "transcript-step5", "transcript-step6", "context-ledger",
   "cost-guard", "loop-cost-meter", "cost-defence-layers", "loop-signals",
+  "fde-loop", "ai-fluency-4d", "four-decisions", "api-agent-loop", "cc-workflow", "permission-modes", "hands-off-run",
+  "mcp-architecture", "mcp-primitives", "extension-picker", "use-case-scorer", "pilot-timeline", "adoption-phases",
 ];

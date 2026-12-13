@@ -1,0 +1,301 @@
+---
+number: 20
+slug: claude-code-for-fdes
+part: fde
+title: "Claude Code: From First Prompt to Hands-off Runs"
+mainQuestion: How do you use Claude Code inside a customer's codebase, and trust it to run on its own?
+readingTime: 22
+status: draft
+objectives:
+  - Explain how Claude Code differs from chat, and how its agentic loop, context window, tools and permissions fit together.
+  - Use the explore, plan, code, commit workflow with plan mode and context commands.
+  - Configure Claude for a team with CLAUDE.md, skills, permission modes and hooks.
+  - Automate repeat work with headless runs, schedules and pull-request integration.
+  - Verify unsupervised runs in proportion to how little you watched them.
+quiz:
+  - q: You've just opened an unfamiliar customer repository. What's the best first step?
+    options: ["Ask Claude to refactor the worst file straight away", "Use plan mode: have Claude explore and explain the codebase and propose a plan without editing", "Switch to bypass permissions to save time"]
+    answer: 1
+    explain: Explore and plan before editing. Plan mode lets Claude read and propose without changing anything, and corrections are cheap at that stage.
+  - q: Where should the project's build and test commands live so every session knows them?
+    options: ["In each prompt you type", "In CLAUDE.md at the repository root", "In a hook"]
+    answer: 1
+    explain: CLAUDE.md is loaded into every session. Short, always-needed facts like build and test commands belong there.
+  - q: The customer requires that tests pass before any change is considered done, with no exceptions. What enforces that best?
+    options: ["A sentence in CLAUDE.md", "A hook that runs the tests and blocks completion when they fail", "Asking Claude politely at the end"]
+    answer: 1
+    explain: Instructions can be ignored; hooks run as code every time. Non-negotiable rules belong in hooks.
+  - q: When is bypass permissions mode appropriate?
+    options: ["On your laptop with the customer's credentials, for speed", "Only in an isolated, throwaway sandbox with nothing sensitive in it", "Whenever you trust the model"]
+    answer: 1
+    explain: With no prompts at all, the environment is the only safety boundary, so it must be disposable and hold nothing you'd mind losing.
+  - q: A scheduled run you never watched opens a large pull request. How should you review it?
+    options: ["Lightly, since the tests passed", "More carefully than a session you watched, because nobody saw the steps", "Not at all; that's the point of automation"]
+    answer: 1
+    explain: Verify in proportion to how little you observed. Passing tests are necessary, not sufficient.
+---
+
+<Hero diagram="cc-workflow" />
+
+## The question
+
+The fastest way for an FDE to show value is often a working prototype inside the customer's own code, in days rather than weeks. **Claude Code** is the tool for that. But the customer will also ask a harder question: *can we let it run on its own, and how would we know it did the right thing?*
+
+This lesson covers *Claude Code 101* (daily use) and *Claude Code in Action* (long, hands-off runs). If you did Lessons 15 and 16, you've already met subagents and skills; here we look at the whole workflow from an FDE's seat.
+
+<Callout type="analogy" title="An analogy">
+A capable new hire on day one. You'd show them the codebase, agree a plan before they touch anything, give them the team handbook, set rules that can't be broken (no pushing to main), and review their first pull requests closely. As trust grows, you let them work longer on their own, but you never stop reviewing.
+</Callout>
+
+---
+
+## 1. WHAT: how Claude Code works
+
+<Levels title="What Claude Code is">
+<Level name="beginner">
+
+In a chat, you ask a question and copy the answer somewhere yourself. **Claude Code** is different: it's an AI coding **agent** that works directly in a project's files. You describe a task, and it reads the code, runs commands, edits files and checks its work, asking your permission for anything risky.
+
+You can use it in a terminal, inside editors like VS Code and JetBrains, in the Claude desktop app, or on the web.
+
+The loop is simple: **look → think → act → check → repeat**, until the task is done or it needs you.
+
+</Level>
+<Level name="intermediate">
+
+Four parts work together:
+
+| Part | What it does | Why you care |
+| --- | --- | --- |
+| Agentic loop | The model reads, calls tools, sees results and continues until done | One request can turn into dozens of steps |
+| Context window | Everything the session has read and said so far | It fills up; you manage it with `/compact`, `/clear` and `/context` |
+| Tools | Read, edit, search, run shell commands, web fetch, plus MCP servers | What Claude *can* do in this environment |
+| Permissions | Rules for which tools run without asking | What Claude *may* do without you |
+
+Ways to steer while it works: approve or reject individual steps, switch to **auto-accept** for edits once you trust the plan, or use **plan mode** to get a proposal before any change. If a session goes the wrong way, the **rewind** menu lets you go back to an earlier point instead of arguing with a confused context.
+
+</Level>
+<Level name="expert">
+
+For FDE work the important properties are about **where the session runs and what it can reach**. A Claude Code session inherits the shell environment: credentials, network access, cloud CLIs, everything. In a customer engagement, decide up front:
+
+- **Which machine or container** runs sessions against customer code (often a dev container or cloud environment provided by the customer, not your laptop).
+- **Which credentials** are present: read-only where possible, separate from production.
+- **Which MCP servers** are allowed, and with which scopes.
+- **Which settings are managed centrally** (permissions, allowed tools, hooks) versus per user.
+
+Then the workflow choices below are safe to make, because the environment, not the model's good behaviour, is the outer boundary.
+
+</Level>
+</Levels>
+
+---
+
+## 2. HOW: the everyday workflow
+
+The diagram at the top shows the loop that *Claude Code 101* teaches: **explore → plan → code → commit**, with verification in the middle.
+
+<Levels title="Explore, plan, code, commit">
+<Level name="beginner">
+
+1. **Explore.** Ask Claude to read the relevant files and explain them. Don't let it edit yet. *"Read the billing module and explain how an invoice is created."*
+2. **Plan.** Ask for a step-by-step plan. Read it. Fix anything wrong now, while it's just words.
+3. **Code.** Let Claude make the changes, one step at a time.
+4. **Check.** Run the tests. If something fails, Claude reads the error and fixes it.
+5. **Commit.** Save the change with a clear message.
+
+Most problems come from skipping step 2.
+
+</Level>
+<Level name="intermediate">
+
+Prompts that work well at each stage:
+
+```text title="explore"
+Read src/billing/ and tests/billing/. Explain how an invoice is created,
+where tax is calculated, and what's tested. Don't change anything.
+```
+
+```text title="plan (in plan mode)"
+Plan how to add multi-currency support to invoices. List the files you'd
+change, the migration needed, the tests you'd add, and anything risky.
+```
+
+```text title="code"
+Implement step 1 and 2 of the plan only. Run the billing tests after each step.
+```
+
+Context habits that keep long sessions sharp:
+
+- `/context` shows what's using the window.
+- `/compact` summarises the conversation so far; add a hint about what to keep (`/compact keep the plan and the failing test names`).
+- `/clear` starts fresh between unrelated tasks. A clean context beats a long, muddled one.
+- **Code review**: ask Claude to review its own diff against the plan, or have a separate reviewer subagent do it with fresh context.
+
+</Level>
+<Level name="expert">
+
+Patterns for larger customer codebases:
+
+- **Plan as an artefact.** Have Claude write the plan to a file (`plans/multi-currency.md`), review it like a design doc, and reference it from later sessions. Plans in files survive `/clear` and can be shared with the customer.
+- **Subagents for breadth.** Exploration across hundreds of files floods the main context. Delegate "find every caller of `calculate_tax` and summarise" to a subagent that returns a short report.
+- **Parallel sessions on separate worktrees** for independent tasks, with one integration point.
+- **Verification skills.** Package "how we check a change in this repo" (commands, what to look at, what good looks like) as a skill, so every session verifies the same way.
+- **Compaction control.** Before a long phase, tell Claude what the summary must keep (constraints, decisions, open questions). Lost constraints after compaction are a classic cause of late-session drift.
+
+</Level>
+</Levels>
+
+---
+
+## 3. HOW: configuring Claude for a team
+
+*Claude Code in Action* groups configuration into instructions Claude follows, procedures it can load, and rules it can't break.
+
+<Diagram id="permission-modes" caption="Permission modes from most to least careful. Slide to see what each allows and when to use it." />
+
+<Levels title="CLAUDE.md, skills, permissions and hooks">
+<Level name="beginner">
+
+- **CLAUDE.md** is a short note at the top of the project that Claude reads at the start of every session: how to build, how to test, the house rules. Think of it as the team handbook's first page.
+- **Skills** are saved procedures Claude uses when they're relevant, such as "how we write release notes".
+- **Permission modes** decide how often Claude asks before acting (see the slider above).
+- **Hooks** are little scripts that run automatically at certain moments, for example "after every edit, run the formatter". Unlike instructions, they can't be forgotten.
+
+</Level>
+<Level name="intermediate">
+
+A `CLAUDE.md` that actually gets followed is short and concrete:
+
+```markdown title="CLAUDE.md"
+# Billing service
+
+## Commands
+- Build: `make build`
+- Test everything: `make test` (must pass before any commit)
+- Test one file: `pytest tests/billing/test_invoice.py -q`
+
+## Rules
+- Money is always `Decimal`, never float.
+- New endpoints need an OpenAPI entry in `api/openapi.yaml`.
+- Don't edit `migrations/` by hand; generate with `make migration name=...`.
+
+## Where things are
+- Domain logic: `src/billing/` · API: `src/api/` · Fixtures: `tests/fixtures/`
+```
+
+And a hook that enforces formatting after every file edit, in `.claude/settings.json`:
+
+```json title=".claude/settings.json"
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [{ "type": "command", "command": "make fmt" }]
+      }
+    ]
+  }
+}
+```
+
+When to use which:
+
+| Need | Use |
+| --- | --- |
+| A fact every session needs | `CLAUDE.md` |
+| A procedure needed sometimes, maybe with files | Skill |
+| A rule that must hold every time | Hook (or a permission rule) |
+| A big side-task that would flood context | Subagent |
+
+</Level>
+<Level name="expert">
+
+Configuration at customer scale:
+
+- **Layers.** Settings exist at several levels: managed (organisation policy), user, project (committed) and local (not committed). Put security-relevant rules (denied commands, required hooks) where individual users can't weaken them.
+- **Hook events as control points.** `PreToolUse` can inspect and block a tool call (e.g. deny writes to `migrations/` or any `git push` to `main`). `PostToolUse` can format, lint or log. A `Stop` hook can run the test suite and block the session from finishing while tests fail, feeding the errors back. That turns "please make the tests pass" into a guarantee.
+- **Keep CLAUDE.md lean.** It's loaded every session, so every line costs context in every run. Move procedures into skills (loaded on demand) and rules into hooks (enforced, not read).
+- **Permission rules over modes.** Allow-list exact safe commands (`Bash(make test:*)`) and deny dangerous ones, instead of relying only on a broad mode.
+
+</Level>
+</Levels>
+
+<Callout type="principle" title="Principle">
+Instructions guide; hooks guarantee. Anything the customer calls "non-negotiable" belongs in a hook or a permission rule, not in a sentence.
+</Callout>
+
+---
+
+## 4. HOW: automating repeat work
+
+<Diagram id="hands-off-run" caption="A hands-off run: triggered, gated by hooks, delivered as a pull request, reviewed by a person." />
+
+<Levels title="Headless, scheduled and PR-driven runs">
+<Level name="beginner">
+
+Once a task is well understood, Claude Code can do it without anyone sitting at the keyboard:
+
+- **On a schedule**, for example "every Monday, update the dependency report".
+- **When a pull request opens**, for example "review this change and comment".
+- **From a script**, as one step in an automated pipeline.
+
+The result usually comes back as a pull request or a comment, so a person still decides what gets merged.
+
+</Level>
+<Level name="intermediate">
+
+The building blocks:
+
+- **Headless mode.** Run Claude Code non-interactively with a prompt, for scripts and CI:
+
+```bash title="run once from a script"
+claude -p "Update CHANGELOG.md for the commits since the last tag. Follow the release-notes skill." \
+  --output-format json
+```
+
+- **GitHub integration.** A GitHub Action can run Claude Code on pull requests or when someone mentions it in a comment, and managed code review can comment on PRs automatically.
+- **Routines / scheduled runs.** Recurring tasks can run on Anthropic's infrastructure on a schedule, so you don't maintain a cron server.
+
+Design each automated task with: a **narrow scope** (one job), **explicit inputs** (which files, which branch), **guard rails** (permission rules, hooks, step and spend limits), and an **output a person reviews** (a PR, a comment, a report).
+
+</Level>
+<Level name="expert">
+
+Making hands-off runs trustworthy is the core of *Claude Code in Action*:
+
+- **Verify in proportion to observation.** A session you watched step by step needs a normal review. A scheduled run you never saw needs more: read the full diff, check the tests it added actually test the change, and spot-check the reasoning in the transcript.
+- **Gate turns on evidence.** Use a `Stop` hook so the run can't end while tests or linters fail. Require the run to write a summary of what it changed and why, and what it couldn't do.
+- **Bound the blast radius.** Run in a container or cloud environment with only the repository and read-only or scoped credentials. Branch protection stops direct pushes. Spend and turn limits stop loops (Lesson 17).
+- **Watch drift over time.** Track merge rate, revert rate and review comments per automated task. A task whose PRs are often rewritten by humans needs a better skill or a narrower scope.
+- **Ship the setup, not just the code.** Package the trusted configuration (skills, hooks, agents, MCP servers) as a **plugin** so every team gets the same safeguards (Lesson 22).
+
+</Level>
+</Levels>
+
+---
+
+## Exercise: a Claude Code setup for a customer repo
+
+Pick a repository you know (or the ProjectTracker sample from Lesson 16). Write:
+
+- a `CLAUDE.md` of no more than 25 lines;
+- one hook that enforces a rule the customer would call non-negotiable;
+- the permission mode you'd use for (a) the first exploration, (b) daily work, (c) a scheduled job, with reasons;
+- one task you'd automate, its trigger, its guard rails and who reviews the output.
+
+**Deliverable:** a CLAUDE.md, one hook, and a one-paragraph automation design.
+
+<Worksheet id="20-claude-code-setup" />
+
+## Knowledge check
+
+<Quiz />
+
+## Key takeaway
+
+<Takeaway>
+Explore and plan before Claude edits, keep CLAUDE.md short, enforce what matters with hooks, and widen autonomy only as trust grows. The less you watched a run, the more carefully you check what it produced.
+</Takeaway>
+
+<NextLesson number={21} teaser="Connecting Claude to the customer's CRM, documents and databases with the Model Context Protocol." />

@@ -1,0 +1,250 @@
+---
+number: 22
+slug: agent-skills-and-plugins
+part: fde
+title: Packaging Know-how with Skills and Plugins
+mainQuestion: How do you turn what works into something a customer's whole team can reuse?
+readingTime: 18
+status: draft
+objectives:
+  - Explain what a skill is and how it differs from CLAUDE.md, hooks, subagents and MCP servers.
+  - Write a SKILL.md with a description that triggers reliably.
+  - Organise a multi-file skill with progressive disclosure, scripts and restricted tools.
+  - Share skills through a repository, plugins and organisation-wide settings.
+  - Diagnose skills that don't trigger, conflict or fail at runtime.
+quiz:
+  - q: Which part of a skill decides whether Claude uses it?
+    options: ["The file name", "The description in the frontmatter", "The length of the body"]
+    answer: 1
+    explain: Only the name and description are loaded up front. Claude matches the task against the description, so it must say what the skill does and when to use it.
+  - q: Why split a large skill into SKILL.md plus reference files?
+    options: ["The format requires it", "Progressive disclosure: Claude reads extra files only when needed, keeping context small", "To hide content from Claude"]
+    answer: 1
+    explain: SKILL.md stays short; detailed references and templates load only when the task needs them.
+  - q: A skill runs a validation script. What's the benefit of a script over instructions?
+    options: ["Scripts are always faster to write", "The script's code doesn't fill the context; only its output does, and it behaves the same every time", "Claude can't read instructions"]
+    answer: 1
+    explain: Running a script costs only its output in context and gives deterministic results.
+  - q: Your customer wants the same skills, hooks and MCP servers for 60 developers. What's the best way to ship them?
+    options: ["Email the files", "A plugin installed from a marketplace (or managed settings for the whole organisation)", "Paste them into each developer's CLAUDE.md"]
+    answer: 1
+    explain: Plugins bundle skills, agents, hooks and servers into one installable, versioned unit.
+  - q: "A skill never triggers. What's the first thing to check?"
+    options: ["Whether the model is too small", "Whether the description matches how users actually phrase the task", "Whether the skill has enough files"]
+    answer: 1
+    explain: Most non-triggering skills have vague or mismatched descriptions. Rewrite it with the words users use, then test.
+---
+
+<Hero diagram="skill-loading" />
+
+## The question
+
+By week three of a pilot you've figured out *how* this customer wants things done: their release-note format, their code-review checklist, the way they summarise a support escalation. Right now that knowledge lives in your head and your prompts. When you leave, it leaves with you.
+
+**Skills** fix that. This lesson follows *Introduction to Agent Skills*, from a first skill to team distribution and troubleshooting. Lesson 15 built skills step by step; here we focus on what an FDE needs to hand a customer's team something reliable.
+
+<Callout type="analogy" title="An analogy">
+A good kitchen has recipe cards. The head chef doesn't explain the house sauce every night; the card is on the shelf, and any cook picks it up when the order calls for it. Skills are recipe cards for Claude: written once, picked up automatically when the task matches.
+</Callout>
+
+---
+
+## 1. WHAT: skills, and how they compare
+
+<Diagram id="extension-picker" caption="Six needs, six ways to extend Claude Code. Guess first, then check." />
+
+<Levels title="What a skill is">
+<Level name="beginner">
+
+A **skill** is a folder with a file called `SKILL.md`. The file has a short name and description at the top, and instructions underneath. Claude always knows the name and description of every skill it has. When a task matches a description, Claude opens the skill and follows it.
+
+So instead of explaining "how we write release notes" every time, you write it once as a skill, and Claude uses it whenever someone asks for release notes.
+
+</Level>
+<Level name="intermediate">
+
+Skills sit alongside other ways to customise Claude. The difference is *when* they load and *what* they're for:
+
+| Feature | Loaded | Best for |
+| --- | --- | --- |
+| `CLAUDE.md` | Every session | Short facts everyone always needs |
+| **Skill** | Name and description always; body when relevant | Procedures, formats, checklists, with optional files and scripts |
+| Hook | Runs on events, as code | Rules that must hold every time |
+| Subagent | When delegated, in its own context | Big side-tasks; specialised roles |
+| MCP server | Tools listed at start; called on demand | Live access to external systems |
+
+Skills can also be used outside Claude Code: in the Claude apps and through the API, which makes them a good way to package a customer's know-how once for several surfaces.
+
+</Level>
+<Level name="expert">
+
+Treat skills as **the customer's operational knowledge, versioned**. The useful mental model: a skill is a small, testable program whose "code" is instructions, with an interface (the description) and dependencies (files, scripts, allowed tools). That framing leads to good practice: one skill, one job; a stable description others can rely on; tests (real prompts that should and shouldn't trigger it); and an owner. Skills and subagents also combine well: a subagent can be given specific skills, so a "release-manager" agent works in isolation with exactly the procedures it needs.
+
+</Level>
+</Levels>
+
+---
+
+## 2. HOW: writing a skill that triggers
+
+<Levels title="Your first skill">
+<Level name="beginner">
+
+The most important line in a skill is the **description**. Claude reads it to decide whether the skill fits the task. A good description says **what** the skill does and **when** to use it, in the words people actually use.
+
+- Weak: *"Release stuff."*
+- Strong: *"Write release notes in Acme's format from merged pull requests. Use when someone asks for release notes, a changelog entry or a summary of what shipped."*
+
+</Level>
+<Level name="intermediate">
+
+A complete, small skill:
+
+```markdown title=".claude/skills/acme-release-notes/SKILL.md"
+---
+name: acme-release-notes
+description: Write release notes in Acme's customer-facing format from merged pull requests. Use when asked for release notes, a changelog entry or "what shipped" for a version.
+---
+
+# Acme release notes
+
+1. List PRs merged since the last tag: `git log --merges --oneline $(git describe --tags --abbrev=0)..HEAD`.
+2. Group them under: New, Improved, Fixed. Skip internal refactors and CI changes.
+3. Write one line per item for a customer, not a developer: what changed and why it matters.
+4. Use the template in [template.md](template.md). Version and date go in the heading.
+5. Never mention ticket numbers or internal team names.
+```
+
+Where skills live decides who gets them:
+
+| Location | Who has it |
+| --- | --- |
+| `~/.claude/skills/` | You, in every project |
+| `.claude/skills/` in the repo | Everyone who works in that repo |
+| A plugin | Everyone who installs the plugin |
+| Organisation-managed settings | Everyone in the organisation |
+
+</Level>
+<Level name="expert">
+
+Description engineering is the expert skill. Practical rules:
+
+- **Front-load the trigger words** users really type ("changelog", "what shipped"), not internal jargon.
+- **State boundaries** when skills are near each other: *"For internal engineering notes, use eng-changelog instead."* Overlapping descriptions cause the wrong skill to win.
+- **Test both directions:** 10 prompts that should trigger it, 10 near-misses that shouldn't. Re-run when you add skills, because a new skill can steal triggers from an old one.
+- **Make user-only skills explicit.** Some procedures (deploys, releases) should only run when a person asks; mark them so the model can't start them on its own.
+
+</Level>
+</Levels>
+
+---
+
+## 3. HOW: multi-file skills, scripts and tool limits
+
+<Levels title="Configuration and progressive disclosure">
+<Level name="beginner">
+
+A skill can include more than one file: a template, a list of examples, a style guide. Claude only opens the extra files when it needs them, like flipping to the appendix of a manual only when the question calls for it. That keeps Claude focused and fast.
+
+</Level>
+<Level name="intermediate">
+
+A well-organised skill directory:
+
+```text title="skill layout"
+acme-code-review/
+├── SKILL.md            # short: when to use, the steps, links to the files below
+├── checklist.md        # loaded when reviewing
+├── security-rules.md   # loaded only for auth, payments or data handling changes
+└── scripts/
+    └── check_migrations.py   # run, not read
+```
+
+Three tools for keeping skills efficient and safe:
+
+- **Progressive disclosure.** Keep `SKILL.md` short and link to detail files. They're read only when relevant.
+- **Scripts.** A script runs without its source entering the context; only its output does. Use scripts for anything that must be exact (validation, counting, formatting).
+- **`allowed-tools`.** Restrict which tools the skill may use, for example read-only tools for a review skill, so a review can't quietly edit files.
+
+</Level>
+<Level name="expert">
+
+Design trade-offs at scale:
+
+- **Context budget.** Every installed skill's name and description is always present. Hundreds of skills with long descriptions cost context in every session; prune, merge and scope them by project.
+- **Determinism boundary.** Put judgement in instructions and exactness in scripts. If you find yourself writing "be very careful to count correctly", that's a script.
+- **Security.** Skills can run code. Review third-party skills like dependencies, pin versions in plugins, and restrict tools. A skill that fetches web content and has write access is an injection path.
+- **Portability.** If the customer will use the same skill in Claude Code, the Claude apps and the API, avoid assumptions about local tools that only one surface has, or provide a fallback.
+
+</Level>
+</Levels>
+
+---
+
+## 4. HOW: sharing and troubleshooting
+
+<Levels title="Distribution and debugging">
+<Level name="beginner">
+
+To share a skill with a team, put it in the project's repository (in `.claude/skills/`). Everyone who works in that project gets it automatically. For bigger teams, skills can be bundled into a **plugin**, which people install once to get a whole set of skills and settings.
+
+If a skill doesn't get used, the description is almost always the reason: rewrite it with the words people actually say.
+
+</Level>
+<Level name="intermediate">
+
+A **plugin** bundles skills, subagents, hooks, slash commands and MCP servers. Teams publish plugins in a **marketplace** (often just a Git repository), and users install from it. Admins can also deploy skills and settings organisation-wide through managed settings.
+
+Troubleshooting table:
+
+| Symptom | Likely cause | Fix |
+| --- | --- | --- |
+| Never triggers | Vague or mismatched description | Rewrite with users' words; test with real prompts |
+| Wrong skill triggers | Overlapping descriptions | Add boundaries ("for X, use Y instead"); merge or rename |
+| Triggers but does it wrong | Steps unclear, or missing examples | Add a worked example; move exact steps into a script |
+| Fails at runtime | Script path, missing dependency, tool not allowed | Run the script by hand; check `allowed-tools`; use paths relative to the skill |
+| Works for you, not for the team | It's in your personal folder | Move it to the repo or a plugin |
+
+</Level>
+<Level name="expert">
+
+Running skills as a product inside a customer organisation:
+
+- **A marketplace per audience** (engineering, support, finance), with owners and a review process for new skills.
+- **Version and changelog** plugins; roll out to a pilot group before everyone.
+- **Measure** trigger rate and outcome quality: how often each skill fires, and how often its output is accepted unchanged. Retire skills nobody uses.
+- **Hand over ownership.** Before you leave, a named person on the customer side should have shipped at least one skill change through the process. That's the real test that the knowledge stays.
+
+</Level>
+</Levels>
+
+<Callout type="insight" title="Insight">
+For an FDE, a plugin is a handover document that runs. It carries the customer's procedures (skills), rules (hooks), specialists (subagents) and connections (MCP servers) in one installable package.
+</Callout>
+
+---
+
+## Exercise: package the pilot
+
+List three things you or the customer's team repeat during the pilot. For each, decide (with the diagram above) whether it's a CLAUDE.md line, a skill, a hook, a subagent or an MCP server. Then write one skill in full:
+
+- `SKILL.md` with a description you'd bet on;
+- one supporting file loaded only when needed;
+- 5 prompts that should trigger it and 5 that shouldn't;
+- how it reaches the team (repo, plugin or managed settings) and who owns it.
+
+**Deliverable:** one complete skill, its trigger tests, and a one-line distribution plan.
+
+<Worksheet id="22-package-skill" />
+
+## Knowledge check
+
+<Quiz />
+
+## Key takeaway
+
+<Takeaway>
+Skills turn what works into something reusable: a sharp description to trigger it, a short body with files loaded on demand, scripts for exactness, and a plugin to ship it to the whole team. If only you can maintain it, it isn't packaged yet.
+</Takeaway>
+
+<NextLesson number={23} teaser="The part that decides whether any of this matters: choosing the use case, running the pilot and proving the value." />
