@@ -44,6 +44,8 @@ jobs:
         with:
           name: narration-scripts
           path: .audio-build/*.json
+          include-hidden-files: true  # .audio-build is a dot-folder, which upload-artifact skips by default
+          if-no-files-found: error
           retention-days: 1
 
   generate:
