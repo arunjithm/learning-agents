@@ -1,0 +1,52 @@
+{
+  "hash": "23c91a2be4bcd1c4",
+  "voice": "af_heart",
+  "duration": 814.6,
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Introduction",
+      "start": 0.0
+    },
+    {
+      "id": "the-question",
+      "title": "The question",
+      "start": 40.92
+    },
+    {
+      "id": "1-why-integrations-that-scale",
+      "title": "1 \u00b7 WHY: integrations that scale",
+      "start": 98.0
+    },
+    {
+      "id": "2-what-hosts-clients-and-servers",
+      "title": "2 \u00b7 WHAT: hosts, clients and servers",
+      "start": 239.58
+    },
+    {
+      "id": "3-what-tools-resources-and-prompts",
+      "title": "3 \u00b7 WHAT: tools, resources and prompts",
+      "start": 377.67
+    },
+    {
+      "id": "4-how-build-a-server-in-python",
+      "title": "4 \u00b7 HOW: build a server in Python",
+      "start": 495.09
+    },
+    {
+      "id": "exercise-design-the-customers-first-server",
+      "title": "Exercise: design the customer's first server",
+      "start": 626.22
+    },
+    {
+      "id": "knowledge-check",
+      "title": "Knowledge check",
+      "start": 659.6
+    },
+    {
+      "id": "key-takeaway",
+      "title": "Key takeaway",
+      "start": 787.54
+    }
+  ]
+}

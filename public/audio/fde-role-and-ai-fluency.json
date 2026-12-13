@@ -1,0 +1,52 @@
+{
+  "hash": "1e969dcdb3f00312",
+  "voice": "af_heart",
+  "duration": 1067.5,
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Introduction",
+      "start": 0.0
+    },
+    {
+      "id": "the-question",
+      "title": "The question",
+      "start": 40.13
+    },
+    {
+      "id": "1-why-what-a-forward-deployed-engineer-does",
+      "title": "1 \u00b7 WHY: what a Forward Deployed Engineer does",
+      "start": 90.04
+    },
+    {
+      "id": "2-what-how-claude-works-and-where-it-fails",
+      "title": "2 \u00b7 WHAT: how Claude works, and where it fails",
+      "start": 295.16
+    },
+    {
+      "id": "3-how-the-4d-framework-for-builders",
+      "title": "3 \u00b7 HOW: the 4D framework for builders",
+      "start": 548.31
+    },
+    {
+      "id": "4-how-standing-behind-what-you-build",
+      "title": "4 \u00b7 HOW: standing behind what you build",
+      "start": 760.39
+    },
+    {
+      "id": "exercise-your-first-fde-brief",
+      "title": "Exercise: your first FDE brief",
+      "start": 845.53
+    },
+    {
+      "id": "knowledge-check",
+      "title": "Knowledge check",
+      "start": 885.63
+    },
+    {
+      "id": "key-takeaway",
+      "title": "Key takeaway",
+      "start": 1037.86
+    }
+  ]
+}

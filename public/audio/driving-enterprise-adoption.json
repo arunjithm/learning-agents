@@ -1,0 +1,57 @@
+{
+  "hash": "c7a16bca9ec48b3f",
+  "voice": "af_heart",
+  "duration": 656.6,
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Introduction",
+      "start": 0.0
+    },
+    {
+      "id": "the-question",
+      "title": "The question",
+      "start": 34.24
+    },
+    {
+      "id": "1-phase-one-set-up-the-foundation",
+      "title": "1 \u00b7 Phase one: set up the foundation",
+      "start": 89.55
+    },
+    {
+      "id": "2-phase-two-enable-people",
+      "title": "2 \u00b7 Phase two: enable people",
+      "start": 209.91
+    },
+    {
+      "id": "3-phase-three-embed-and-expand",
+      "title": "3 \u00b7 Phase three: embed and expand",
+      "start": 318.14
+    },
+    {
+      "id": "4-putting-the-path-together",
+      "title": "4 \u00b7 Putting the path together",
+      "start": 423.38
+    },
+    {
+      "id": "exercise-the-adoption-plan",
+      "title": "Exercise: the adoption plan",
+      "start": 471.49
+    },
+    {
+      "id": "knowledge-check",
+      "title": "Knowledge check",
+      "start": 498.01
+    },
+    {
+      "id": "key-takeaway",
+      "title": "Key takeaway",
+      "start": 626.63
+    },
+    {
+      "id": "where-to-go-next",
+      "title": "Where to go next",
+      "start": 643.36
+    }
+  ]
+}

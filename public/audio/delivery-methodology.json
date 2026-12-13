@@ -1,0 +1,52 @@
+{
+  "hash": "62a414766ec31d7b",
+  "voice": "af_heart",
+  "duration": 790.8,
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Introduction",
+      "start": 0.0
+    },
+    {
+      "id": "the-question",
+      "title": "The question",
+      "start": 35.88
+    },
+    {
+      "id": "1-why-qualify-before-you-build",
+      "title": "1 \u00b7 WHY: qualify before you build",
+      "start": 100.49
+    },
+    {
+      "id": "2-how-baseline-and-success-criteria",
+      "title": "2 \u00b7 HOW: baseline and success criteria",
+      "start": 266.01
+    },
+    {
+      "id": "3-how-designing-and-running-the-pilot",
+      "title": "3 \u00b7 HOW: designing and running the pilot",
+      "start": 368.16
+    },
+    {
+      "id": "4-what-failure-modes-that-kill-projects",
+      "title": "4 \u00b7 WHAT: failure modes that kill projects",
+      "start": 478.47
+    },
+    {
+      "id": "exercise-a-pilot-plan-for-your-use-case",
+      "title": "Exercise: a pilot plan for your use case",
+      "start": 595.4
+    },
+    {
+      "id": "knowledge-check",
+      "title": "Knowledge check",
+      "start": 627.32
+    },
+    {
+      "id": "key-takeaway",
+      "title": "Key takeaway",
+      "start": 767.09
+    }
+  ]
+}

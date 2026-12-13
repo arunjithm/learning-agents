@@ -1,0 +1,52 @@
+{
+  "hash": "e80ee3eb76102f28",
+  "voice": "af_heart",
+  "duration": 740.1,
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Introduction",
+      "start": 0.0
+    },
+    {
+      "id": "the-question",
+      "title": "The question",
+      "start": 37.25
+    },
+    {
+      "id": "1-what-skills-and-how-they-compare",
+      "title": "1 \u00b7 WHAT: skills, and how they compare",
+      "start": 85.71
+    },
+    {
+      "id": "2-how-writing-a-skill-that-triggers",
+      "title": "2 \u00b7 HOW: writing a skill that triggers",
+      "start": 208.36
+    },
+    {
+      "id": "3-how-multi-file-skills-scripts-and-tool-limits",
+      "title": "3 \u00b7 HOW: multi-file skills, scripts and tool limits",
+      "start": 301.21
+    },
+    {
+      "id": "4-how-sharing-and-troubleshooting",
+      "title": "4 \u00b7 HOW: sharing and troubleshooting",
+      "start": 403.17
+    },
+    {
+      "id": "exercise-package-the-pilot",
+      "title": "Exercise: package the pilot",
+      "start": 537.51
+    },
+    {
+      "id": "knowledge-check",
+      "title": "Knowledge check",
+      "start": 576.72
+    },
+    {
+      "id": "key-takeaway",
+      "title": "Key takeaway",
+      "start": 715.65
+    }
+  ]
+}

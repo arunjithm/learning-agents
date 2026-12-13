@@ -1,0 +1,52 @@
+{
+  "hash": "dbb75ecbdb8b45df",
+  "voice": "af_heart",
+  "duration": 851.2,
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Introduction",
+      "start": 0.0
+    },
+    {
+      "id": "the-question",
+      "title": "The question",
+      "start": 40.25
+    },
+    {
+      "id": "1-what-how-claude-code-works",
+      "title": "1 \u00b7 WHAT: how Claude Code works",
+      "start": 90.3
+    },
+    {
+      "id": "2-how-the-everyday-workflow",
+      "title": "2 \u00b7 HOW: the everyday workflow",
+      "start": 230.58
+    },
+    {
+      "id": "3-how-configuring-claude-for-a-team",
+      "title": "3 \u00b7 HOW: configuring Claude for a team",
+      "start": 359.57
+    },
+    {
+      "id": "4-how-automating-repeat-work",
+      "title": "4 \u00b7 HOW: automating repeat work",
+      "start": 512.61
+    },
+    {
+      "id": "exercise-a-claude-code-setup-for-a-customer-repo",
+      "title": "Exercise: a Claude Code setup for a customer repo",
+      "start": 658.44
+    },
+    {
+      "id": "knowledge-check",
+      "title": "Knowledge check",
+      "start": 693.93
+    },
+    {
+      "id": "key-takeaway",
+      "title": "Key takeaway",
+      "start": 828.33
+    }
+  ]
+}

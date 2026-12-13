@@ -1,0 +1,52 @@
+{
+  "hash": "10e02fe8fb7aed83",
+  "voice": "af_heart",
+  "duration": 929.4,
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Introduction",
+      "start": 0.0
+    },
+    {
+      "id": "the-question",
+      "title": "The question",
+      "start": 38.4
+    },
+    {
+      "id": "1-why-four-decisions-before-the-first-prompt",
+      "title": "1 \u00b7 WHY: four decisions before the first prompt",
+      "start": 87.14
+    },
+    {
+      "id": "2-what-choosing-the-right-model",
+      "title": "2 \u00b7 WHAT: choosing the right model",
+      "start": 308.79
+    },
+    {
+      "id": "3-how-building-on-the-claude-api",
+      "title": "3 \u00b7 HOW: building on the Claude API",
+      "start": 452.9
+    },
+    {
+      "id": "4-how-managing-context-across-a-session",
+      "title": "4 \u00b7 HOW: managing context across a session",
+      "start": 645.67
+    },
+    {
+      "id": "exercise-write-the-decision-record",
+      "title": "Exercise: write the decision record",
+      "start": 742.06
+    },
+    {
+      "id": "knowledge-check",
+      "title": "Knowledge check",
+      "start": 775.83
+    },
+    {
+      "id": "key-takeaway",
+      "title": "Key takeaway",
+      "start": 904.71
+    }
+  ]
+}
